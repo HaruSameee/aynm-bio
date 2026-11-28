@@ -53,7 +53,7 @@ export default function DiveEffects() {
     let FOAM = "#eef8f7";
     let LANTERN = "#ffe6a3";
     let FOAM_CLEAR = "rgba(238, 248, 247, 0)";
-    /** 赤い海には生き物がいない。1 で青い海、0 で赤い海。マリンスノーと発光体はこれに合わせて薄れる */
+    /** 赤い海には生き物がいない。1 で青い海、0 で赤い海。泡・マリンスノー・発光体はこれに合わせて薄れる */
     let lifeTarget = 1;
     let life = 1;
     /** 海の色はトークンから読む。赤い海に切り替わったら読み直す */
@@ -133,18 +133,18 @@ export default function DiveEffects() {
         }
         const px = q.x * W;
         const py = q.y * H;
+        if (life <= 0) continue;
         g.beginPath();
         if (bubble) {
+          // 赤い海では白い粒がマリンスノーに見えるので、泡も一緒に消す
           g.arc(px, py, q.r * 2.1, 0, Math.PI * 2);
-          g.globalAlpha = 0.5;
+          g.globalAlpha = 0.5 * life;
           g.fillStyle = FOAM;
           g.fill();
-          g.globalAlpha = 0.2;
+          g.globalAlpha = 0.2 * life;
           g.strokeStyle = INK;
           g.lineWidth = 1;
           g.stroke();
-        } else if (life <= 0) {
-          continue;
         } else if (q.k < 0.14) {
           g.arc(px, py, q.r * 1.1, 0, Math.PI * 2);
           g.globalAlpha = (0.55 + 0.35 * Math.sin(t * 1.3 + q.p)) * life;
