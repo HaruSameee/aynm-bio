@@ -40,13 +40,156 @@
   --flip: -1;
 }
 
-/* 開いた口と牙。口は水の奥の色、牙は明るく */
+/* 開いた口と牙。口は水の奥の色、牙は明るく（濃さは Shark.tsx で体の濃さから決める） */
 .mouth {
-  fill: color-mix(in srgb, var(--abyss, #040a16) 62%, transparent);
+  fill: var(--abyss, #040a16);
 }
 
 .teeth {
-  fill: color-mix(in srgb, var(--foam, #eef8f7) 85%, transparent);
+  fill: var(--foam, #eef8f7);
+}
+
+/*
+  尾を振る。体は「前」「胴の後ろ」「尾」の入れ子の <g>。後ろほど大きく、少し遅れて動く。
+  回す中心で迷わないよう transform-origin は 0 0 に固定し、関節の座標への平行移動ではさむ。
+  （SVG の中では px が viewBox の単位になる）
+*/
+.front,
+.rear,
+.tail,
+.squash {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/*
+  横から見たサメ（side）は尾を左右（画面の奥と手前）に振る。上下には曲げない。
+  尾が奥や手前を向くほど横に縮んで見える。縮むのは左右どちらでも同じなので、尾の振りの半分の周期で回す。
+  尾がいちばん振れたとき（rotate の端）に、いちばん縮む。
+*/
+.side .rear {
+  animation-name: squashRear;
+  animation-duration: var(--beat-quarter);
+  animation-delay: var(--beat-at);
+}
+
+.side .tail {
+  animation-name: tiltTail;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at-tail);
+}
+
+.side .squash {
+  animation-name: squashTail;
+  animation-duration: var(--beat-quarter);
+  animation-delay: var(--beat-at-tail);
+}
+
+@keyframes squashRear {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) scaleX(0.94) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes squashTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) scaleX(0.62) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes tiltTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-3deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(3deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+}
+
+/* 上から見たシュモク（top）は素直に左右へ曲げる。前は胴の後ろと逆に少しだけ */
+.top .front {
+  animation-name: bendFront;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at);
+}
+
+.top .rear {
+  animation-name: bendRear;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at);
+}
+
+.top .tail {
+  animation-name: bendTail;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at-tail);
+}
+
+@keyframes bendFront {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(2deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-2deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+}
+
+@keyframes bendRear {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+}
+
+@keyframes bendTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-13deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(13deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+}
+
+/* シャチ（fluke）は哺乳類なので、尾びれを上下に振る */
+.fluke .rear {
+  animation-name: flukeRear;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at);
+}
+
+.fluke .tail {
+  animation-name: flukeTail;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at-tail);
+}
+
+@keyframes flukeRear {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-2.5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(2.5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+}
+
+@keyframes flukeTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-10deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(10deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+  }
 }
 
 /*
@@ -371,6 +514,13 @@
   .snow,
   .sunlight {
     transition: none;
+  }
+
+  .front,
+  .rear,
+  .tail,
+  .squash {
+    animation: none;
   }
 
   .rays::before,
