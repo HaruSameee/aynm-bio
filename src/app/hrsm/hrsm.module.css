@@ -71,12 +71,13 @@
   /* 赤い海の空は夜。水平線の近くだけ海の赤が映る */
   --sky: #0a0c1c;
   --sky-2: #2b1528;
-  --shoal: #eab3ab;
-  --lagoon: #e48a86;
-  --reef: #d06a6e;
-  --current: #8e2033;
-  --trench: #4a0d18;
-  --dusk: #2a0710;
+  /* 水深10mあたりから深い赤。そこから先は黒に近づいていく */
+  --shoal: #b5404a;
+  --lagoon: #8f2535;
+  --reef: #721a2b;
+  --current: #561124;
+  --trench: #380a15;
+  --dusk: #22060f;
   --abyss: #12030a;
   --ink: #2a0b12;
   --foam: #f8ecea;
@@ -196,6 +197,13 @@
 
 .shallows {
   background: linear-gradient(var(--lagoon), var(--reef));
+  color: var(--ink);
+  transition: --ink 1.2s ease;
+}
+
+/* 赤い海の浅瀬は暗い赤なので、文字を明るくする（--lagoon の上で約6.9:1） */
+.ocean[data-sea="red"] .shallows {
+  --ink: #f3e4e6;
 }
 
 .o2 {
@@ -240,6 +248,15 @@
 
 .murk {
   opacity: 0;
+}
+
+/*
+  赤い海の空は夜なので、水の模様は水面より下だけに出す。
+  --waterline（画面上の水面の高さ）は DiveEffects がスクロールに合わせて入れる。
+*/
+.ocean[data-sea="red"] .light {
+  -webkit-mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 28px));
+  mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 28px));
 }
 
 .surface .col {

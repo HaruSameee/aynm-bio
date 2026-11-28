@@ -191,7 +191,14 @@ export default function DiveEffects() {
       zoneEl.textContent = zoneName(d);
       mark.style.transform = `translateY(${frac * ruler.clientHeight}px)`;
       // 光は 250m ほどで届かなくなり、深いほど周りが沈む
-      if (light) light.style.opacity = String(Math.max(0, 1 - d / 250) ** 1.4);
+      if (light) {
+        light.style.opacity = String(Math.max(0, 1 - d / 250) ** 1.4);
+        // 浜辺の絵では、高さの 56% のところが水面（Beach.tsx の SWELL と同じ y=112/200）
+        const beach = document.querySelector<HTMLElement>("[data-waterline]");
+        const r = beach?.getBoundingClientRect();
+        const line = r ? Math.max(0, r.top + r.height * 0.56) : 0;
+        light.style.setProperty("--waterline", `${Math.round(line)}px`);
+      }
       if (murk) murk.style.opacity = String(Math.min(1, d / 700) * 0.95);
       if (reduce) draw(0);
     }

@@ -111,7 +111,7 @@ function Lance() {
 /** 水面の上、水深10mより浅いところの浜辺 */
 export default function Beach() {
   return (
-    <div className={styles.beach}>
+    <div className={styles.beach} data-waterline="">
       <Shore variant="wide" />
       <Shore variant="narrow" />
       <div className={styles.object}>

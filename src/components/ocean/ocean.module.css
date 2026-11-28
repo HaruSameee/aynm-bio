@@ -309,16 +309,24 @@
   transition: opacity 1.6s ease;
 }
 
-/* 赤い海の空は夜なので、光の筋と揺らめきは月の光くらいに弱める（消すと水中の質感がなくなって単調になる） */
+/*
+  赤い海の空は夜なので、差しこむ光の筋は消す。
+  水の揺らめき（コースティクス）は残して、水中が単調にならないようにする。
+*/
 :global([data-sea="red"]) .sunlight {
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .rays {
   position: absolute;
   inset: 0;
+  transition: opacity 1.6s ease;
   -webkit-mask-image: linear-gradient(#000, transparent 82%);
   mask-image: linear-gradient(#000, transparent 82%);
+}
+
+:global([data-sea="red"]) .rays {
+  opacity: 0;
 }
 
 .rays::before,
