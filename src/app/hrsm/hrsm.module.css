@@ -86,6 +86,8 @@
 
 /* 夜空の下の水深0mは、文字を明るく、ボタンは夜に溶ける色に */
 .surface {
+  /* .ocean の color は .ocean で計算済みの色を継ぐので、ここで --ink を引き直す */
+  color: var(--ink);
   transition: --ink 1.2s ease, --foam 1.2s ease;
 }
 
