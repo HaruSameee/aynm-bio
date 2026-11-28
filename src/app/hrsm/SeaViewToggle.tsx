@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { Shark, type Swimmer } from "@/components/ocean/Shark";
+
+import styles from "./hrsm.module.css";
+
+/** 押したときにやってくるメガロドンの横幅。高さは形の縦横比（296:110）から出す */
+const VISITOR_W = "min(130vw, 820px)";
+const visitorWidth = () => Math.min(window.innerWidth * 1.3, 820);
+const visitorHeight = () => (visitorWidth() * 110) / 296;
+
+/** 浜辺の絵の水面（高さの56%）が、いま画面のどこにあるか。DiveEffects と同じ求め方 */
+function waterline() {
+  const r = document.querySelector<HTMLElement>("[data-waterline]")?.getBoundingClientRect();
+  return r ? Math.max(0, r.top + r.height * 0.56) : 0;
+}
+
+/** 画面のまんなかが、水深200m（つくったもの）より深いところか */
+function inDeepWater() {
+  const main = document.querySelector("[data-ocean] main");
+  const center = window.innerHeight / 2;
+  const parts = main ? Array.from(main.children) : [];
+  const here = parts.findIndex((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top <= center && r.bottom > center;
+  });
+  // 0 水面, 1 外洋, 2 表層, 3 外洋, 4 中深層 から先は暗い水
+  return here >= 4;
+}
+
+/** いまいる深さに合わせたメガロドン。浅い明るい水では濃い影、深い暗い水では淡い白い影 */
+function visitor(): Swimmer {
+  const vh = window.innerHeight;
+  const h = visitorHeight();
+  const top = waterline();
+  const room = vh - top;
+  // 水の中に体が収まるなら水の中の少し上寄りに。収まらなければ画面の下に寄せる（水面より上は隠れる）
+  const y = room >= h ? top + (room - h) * 0.45 : Math.max(top, vh - h * 0.95);
+  const deep = inDeepWater();
+  return {
+    kind: "megalodon",
+    w: VISITOR_W,
+    y: `${Math.round(y)}px`,
+    dur: 24,
+    at: 0,
+    color: deep ? "var(--foam)" : "var(--ink)",
+    alpha: deep ? 0.16 : 0.32,
+    blur: 0.8,
+    still: "10vw",
+    wave: 1.2,
+    slope: 3,
+    threat: 1,
+  };
+}
+
+/**
+  文字を消して海だけを眺めるボタン。画面の左下にずっといる。
+  押すたびに、メガロドンが必ず1匹、画面を横切りにやってくる。
+  もう一度押すか Esc で文字がもどる。リロードすると文字のある状態にもどる（保存はしない）。
+*/
+export default function SeaViewToggle() {
+  const [viewing, setViewing] = useState(false);
+  const [arrival, setArrival] = useState<{ n: number; s: Swimmer } | null>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>("[data-ocean]");
+    if (!root) return;
+    if (viewing) root.dataset.view = "sea";
+    else delete root.dataset.view;
+  }, [viewing]);
+
+  useEffect(() => {
+    if (!viewing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setViewing(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewing]);
+
+  // メガロドンは画面に貼りついて泳ぐので、スクロールで水面が動いたら水より上を隠す線も動かす
+  useEffect(() => {
+    if (!arrival) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      overlay.current?.style.setProperty("--waterline", `${Math.round(waterline())}px`);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [arrival]);
+
+  function flip() {
+    if (!viewing) setArrival((a) => ({ n: (a?.n ?? 0) + 1, s: visitor() }));
+    setViewing(!viewing);
+  }
+
+  return (
+    <>
+      {arrival ? (
+        <div aria-hidden="true" className={styles.visitor} ref={overlay}>
+          <Shark key={arrival.n} s={arrival.s} />
+        </div>
+      ) : null}
+      <button aria-pressed={viewing} className={styles.viewToggle} onClick={flip} type="button">
+        <svg aria-hidden="true" className={styles.viewIcon} viewBox="0 0 24 24">
+          {viewing ? (
+            <path d="M5 7h14M5 12h14M5 17h9" />
+          ) : (
+            <path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0" />
+          )}
+        </svg>
+        {viewing ? "文字をもどす" : "海を見る"}
+      </button>
+    </>
+  );
+}

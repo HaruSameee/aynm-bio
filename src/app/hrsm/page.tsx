@@ -9,6 +9,7 @@ import Beach from "./Beach";
 import DiveEffects from "./DiveEffects";
 import AnonContacts from "./AnonContacts";
 import MailLink from "./MailLink";
+import SeaViewToggle from "./SeaViewToggle";
 import styles from "./hrsm.module.css";
 import { SEA_BOOT } from "./sea";
 
@@ -207,6 +208,7 @@ export default function HrsmPage() {
       {/* 保存されている海の色を描画の前に反映する */}
       <script dangerouslySetInnerHTML={{ __html: SEA_BOOT }} />
       <DiveEffects />
+      <SeaViewToggle />
 
       <main>
         <header className={`${styles.zone} ${styles.surface}`}>
