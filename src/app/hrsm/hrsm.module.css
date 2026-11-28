@@ -910,3 +910,123 @@
     transition: none;
   }
 }
+
+/* ---------- 海を見るボタン ---------- */
+
+/*
+  押すと文字（各ゾーンの本文、水深ゲージ、赤い海のボタン）が消えて、海と鮫だけが残る。
+  場所を取っていた文字は見えなくなるだけなので、ページの長さは変わらない。スクロールで潜りながら眺められる。
+*/
+.col,
+.gauge,
+.seaToggle {
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0s;
+}
+
+.ocean[data-view="sea"] .col,
+.ocean[data-view="sea"] .gauge,
+.ocean[data-view="sea"] .seaToggle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0.6s;
+}
+
+/*
+  海を見るボタンで1匹だけやってくるメガロドン。画面に貼りついて、1回だけ横切る。
+  光の層（z-index 1）より後に置くので光の上、浜辺の砂や本文（z-index 2）の下を泳ぐ。水面より上は隠す。
+  文字をもどすと消えていく。
+*/
+.visitor {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 16px));
+  mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 16px));
+  transition: opacity 1.2s ease;
+}
+
+.ocean:not([data-view="sea"]) .visitor {
+  opacity: 0;
+}
+
+/* ふだんのサメは繰り返し横切るが、この1匹は1回きり */
+.visitor > span {
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+/* 右側は水深ゲージがあるので左下に置く */
+.viewToggle {
+  position: fixed;
+  z-index: 6;
+  left: max(12px, calc(env(safe-area-inset-left, 0px) + 8px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 1em 0.55em 0.85em;
+  border: 1px solid color-mix(in srgb, var(--foam) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--foam);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.88;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.4s ease,
+    background 0.2s ease;
+}
+
+.viewToggle:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+
+.viewToggle:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--lantern);
+  outline-offset: 3px;
+}
+
+/* 眺めているあいだは、ボタン自身も海のじゃまをしないよう薄くなる */
+.ocean[data-view="sea"] .viewToggle {
+  opacity: 0.45;
+}
+
+.ocean[data-view="sea"] .viewToggle:hover,
+.ocean[data-view="sea"] .viewToggle:focus-visible {
+  opacity: 1;
+}
+
+.viewIcon {
+  width: 1.35em;
+  height: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .col,
+  .gauge,
+  .seaToggle,
+  .ocean[data-view="sea"] .col,
+  .ocean[data-view="sea"] .gauge,
+  .ocean[data-view="sea"] .seaToggle {
+    transition: none;
+  }
+}
