@@ -6,10 +6,10 @@ import { Shark, type Swimmer } from "@/components/ocean/Shark";
 
 import styles from "./hrsm.module.css";
 
-/** 押したときにやってくるメガロドンの横幅。高さは形の縦横比（296:110）から出す */
-const VISITOR_W = "min(130vw, 820px)";
-const visitorWidth = () => Math.min(window.innerWidth * 1.3, 820);
-const visitorHeight = () => (visitorWidth() * 110) / 296;
+/** 押したときにやってくるメガロドンの大きさ。高さは形の縦横比（296:110）から出す */
+const RATIO = 110 / 296;
+const MAX_W = () => Math.min(window.innerWidth * 1.3, 820);
+const MIN_W = 300;
 
 /** 浜辺の絵の水面（高さの56%）が、いま画面のどこにあるか。DiveEffects と同じ求め方 */
 function waterline() {
@@ -30,18 +30,22 @@ function inDeepWater() {
   return here >= 4;
 }
 
-/** いまいる深さに合わせたメガロドン。浅い明るい水では濃い影、深い暗い水では淡い白い影 */
+/**
+  いまいる深さに合わせたメガロドン。浅い明るい水では濃い影、深い暗い水では淡い白い影。
+  水面より下の空きに体が収まるよう大きさを合わせる（水面0mのあたりでは水が狭いので小さめになる）。
+*/
 function visitor(): Swimmer {
   const vh = window.innerHeight;
-  const h = visitorHeight();
   const top = waterline();
   const room = vh - top;
-  // 水の中に体が収まるなら水の中の少し上寄りに。収まらなければ画面の下に寄せる（水面より上は隠れる）
+  const w = Math.max(MIN_W, Math.min(MAX_W(), (room * 0.8) / RATIO));
+  const h = w * RATIO;
+  // 収まるなら空きの少し上寄りに。収まらなければ画面の下に寄せる（水面より上は隠れる）
   const y = room >= h ? top + (room - h) * 0.45 : Math.max(top, vh - h * 0.95);
   const deep = inDeepWater();
   return {
     kind: "megalodon",
-    w: VISITOR_W,
+    w: `${Math.round(w)}px`,
     y: `${Math.round(y)}px`,
     dur: 24,
     at: 0,
