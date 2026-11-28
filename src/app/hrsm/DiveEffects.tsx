@@ -53,6 +53,9 @@ export default function DiveEffects() {
     let FOAM = "#eef8f7";
     let LANTERN = "#ffe6a3";
     let FOAM_CLEAR = "rgba(238, 248, 247, 0)";
+    /** 赤い海には生き物がいない。1 で青い海、0 で赤い海。マリンスノーと発光体はこれに合わせて薄れる */
+    let lifeTarget = 1;
+    let life = 1;
     /** 海の色はトークンから読む。赤い海に切り替わったら読み直す */
     function readColors() {
       if (!canvas) return;
@@ -61,6 +64,8 @@ export default function DiveEffects() {
       FOAM = css.getPropertyValue("--foam").trim() || "#eef8f7";
       LANTERN = css.getPropertyValue("--lantern").trim() || "#ffe6a3";
       FOAM_CLEAR = /^#[0-9a-f]{6}$/i.test(FOAM) ? `${FOAM}00` : "rgba(238, 248, 247, 0)";
+      lifeTarget = canvas.closest("[data-sea='red']") ? 0 : 1;
+      if (reduce) life = lifeTarget;
     }
     readColors();
 
@@ -116,6 +121,8 @@ export default function DiveEffects() {
       if (!g) return;
       g.clearRect(0, 0, W, H);
       const t = performance.now() / 1000;
+      // 2秒ほどかけて生き物が消える・戻る
+      if (step) life += Math.sign(lifeTarget - life) * Math.min(Math.abs(lifeTarget - life), step / 140);
       for (const q of particles) {
         const bubble = q.k > frac * 1.15;
         if (step) {
@@ -136,9 +143,11 @@ export default function DiveEffects() {
           g.strokeStyle = INK;
           g.lineWidth = 1;
           g.stroke();
+        } else if (life <= 0) {
+          continue;
         } else if (q.k < 0.14) {
           g.arc(px, py, q.r * 1.1, 0, Math.PI * 2);
-          g.globalAlpha = 0.55 + 0.35 * Math.sin(t * 1.3 + q.p);
+          g.globalAlpha = (0.55 + 0.35 * Math.sin(t * 1.3 + q.p)) * life;
           g.fillStyle = LANTERN;
           g.shadowColor = LANTERN;
           g.shadowBlur = 10;
@@ -146,7 +155,7 @@ export default function DiveEffects() {
           g.shadowBlur = 0;
         } else {
           g.arc(px, py, q.r * 0.8, 0, Math.PI * 2);
-          g.globalAlpha = 0.32;
+          g.globalAlpha = 0.32 * life;
           g.fillStyle = FOAM;
           g.fill();
         }
@@ -162,7 +171,7 @@ export default function DiveEffects() {
         const glow = g.createRadialGradient(px, py, 0, px, py, q.r);
         glow.addColorStop(0, FOAM);
         glow.addColorStop(1, FOAM_CLEAR);
-        g.globalAlpha = q.k * (1 - frac * 0.6);
+        g.globalAlpha = q.k * (1 - frac * 0.6) * life;
         g.fillStyle = glow;
         g.beginPath();
         g.arc(px, py, q.r, 0, Math.PI * 2);

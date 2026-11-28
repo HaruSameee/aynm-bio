@@ -40,6 +40,30 @@
   --flip: -1;
 }
 
+/* 開いた口と牙。口は水の奥の色、牙は明るく */
+.mouth {
+  fill: color-mix(in srgb, var(--abyss, #040a16) 62%, transparent);
+}
+
+.teeth {
+  fill: color-mix(in srgb, var(--foam, #eef8f7) 85%, transparent);
+}
+
+/*
+  セカンドインパクトのあとの赤い海には生き物がいない。
+  赤に切り替わると、サメもコバンザメもマリンスノーもゆっくり消え、青に戻すと戻ってくる。
+  （.swimmer の opacity は .rare のアニメーションが使うので、中の .fish で消す）
+*/
+.fish,
+.snow {
+  transition: opacity 2.4s ease;
+}
+
+:global([data-sea="red"]) .fish,
+:global([data-sea="red"]) .snow {
+  opacity: 0;
+}
+
 .far .fish {
   filter: blur(var(--blur));
 }
@@ -146,6 +170,12 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  transition: opacity 1.6s ease;
+}
+
+/* 赤い海の空は夜なので、日の光は差さない */
+:global([data-sea="red"]) .sunlight {
+  opacity: 0;
 }
 
 .rays {
@@ -335,6 +365,12 @@
   .fish {
     animation: none;
     transform: scaleX(var(--flip));
+  }
+
+  .fish,
+  .snow,
+  .sunlight {
+    transition: none;
   }
 
   .rays::before,

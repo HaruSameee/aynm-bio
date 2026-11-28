@@ -79,6 +79,8 @@ export function Shark({ s }: { s: Swimmer }) {
       <svg className={styles.fish} viewBox={`0 0 ${shape.w} ${shape.h}`}>
         <path d={shape.d} fillRule="evenodd" />
         {shape.riders ? <path d={shape.riders} /> : null}
+        {shape.mouth ? <path className={styles.mouth} d={shape.mouth} /> : null}
+        {shape.teeth ? <path className={styles.teeth} d={shape.teeth} /> : null}
         {shape.glow ? <path className={styles.glow} d={shape.glow} /> : null}
       </svg>
     </span>
