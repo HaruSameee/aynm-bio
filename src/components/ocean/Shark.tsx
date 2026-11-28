@@ -52,6 +52,7 @@ export function Shark({ s }: { s: Swimmer }) {
     <span aria-hidden="true" className={cls} style={style}>
       <svg className={styles.fish} viewBox={`0 0 ${shape.w} ${shape.h}`}>
         <path d={shape.d} fillRule="evenodd" />
+        {shape.riders ? <path d={shape.riders} /> : null}
         {shape.glow ? <path className={styles.glow} d={shape.glow} /> : null}
       </svg>
     </span>

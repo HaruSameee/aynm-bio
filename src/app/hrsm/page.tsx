@@ -176,9 +176,10 @@ const sea = {
     { kind: "goblin", w: "min(92vw, 560px)", y: "18%", dur: 66, at: -27, fill: mix("--foam", 8) },
     { kind: "lantern", w: "104px", y: "70%", dur: 44, at: -9, fill: mix("--foam", 5), reverse: true, still: "60vw" },
   ],
-  // 深海層: ラブカともう1匹のカラスザメ
+  // 漸深層: ラブカ、ゆっくりのニシオンデンザメ、もう1匹のカラスザメ
   deep: [
-    { kind: "frilled", w: "min(84vw, 500px)", y: "26%", dur: 84, at: -50, fill: mix("--foam", 6), still: "20vw" },
+    { kind: "frilled", w: "min(88vw, 540px)", y: "22%", dur: 60, at: -24, fill: mix("--foam", 13), still: "20vw" },
+    { kind: "greenland", w: "min(84vw, 500px)", y: "54%", dur: 118, at: -70, fill: mix("--foam", 9), reverse: true, still: "50vw" },
     { kind: "lantern", w: "78px", y: "78%", dur: 40, at: -22, fill: mix("--foam", 5), still: "70vw", wideOnly: true },
   ],
 } satisfies Record<string, ReadonlyArray<Swimmer>>;
