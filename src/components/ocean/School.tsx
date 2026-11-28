@@ -62,6 +62,8 @@ export default function School({ wide = 60, narrow = 30 }: { wide?: number; narr
     let raf = 0;
     let prev = 0;
     let fish: Fish[] = [];
+    /** サメごとの前のフレームの位置。進む向きを知るのに使う */
+    const last = new WeakMap<Element, { x: number; dir: number }>();
 
     function readColor() {
       if (!canvas) return;
@@ -126,8 +128,14 @@ export default function School({ wide = 60, narrow = 30 }: { wide?: number; narr
       host.querySelectorAll<HTMLElement>("[data-swimmer]").forEach((el: HTMLElement) => {
         const r = el.getBoundingClientRect();
         if (r.width < 1) return;
+        const x = r.left + r.width / 2 - base.left;
+        // 進む向きを前のフレームとの差から求め、怖い範囲を頭の側へ少しずらす。
+        // 体の中心からの円のままだと、大きいサメほど鼻先の前がほとんど範囲に入らない
+        const p = last.get(el);
+        const dir = p && Math.abs(x - p.x) > 0.01 ? Math.sign(x - p.x) : (p?.dir ?? 0);
+        last.set(el, { x, dir });
         threats.push({
-          x: r.left + r.width / 2 - base.left,
+          x: x + dir * r.width * 0.2,
           y: r.top + r.height / 2 - base.top,
           r: r.width * 0.6,
           k: Number(el.dataset.threat ?? 0.7),
@@ -200,7 +208,7 @@ export default function School({ wide = 60, narrow = 30 }: { wide?: number; narr
           const dy = f.y - t.y;
           const d = Math.hypot(dx, dy);
           if (d >= t.r || d < 0.01) continue;
-          const s = (1 - d / t.r) ** 2 * t.k;
+          const s = (1 - d / t.r) * t.k;
           ax += (dx / d) * fleeMax * s;
           ay += (dy / d) * fleeMax * s;
           f.panic = Math.max(f.panic, Math.min(1, s * 1.5));
@@ -209,8 +217,8 @@ export default function School({ wide = 60, narrow = 30 }: { wide?: number; narr
 
         f.vx += ax * dt;
         f.vy += ay * dt;
-        // 小魚はおもに横へ泳ぐ。縦の速さは抑える
-        f.vy *= 1 - Math.min(1, dt * 1.2);
+        // 小魚はおもに横へ泳ぐ。縦の速さは抑えるが、逃げているあいだは上下にも逃げられる
+        f.vy *= 1 - Math.min(1, dt * 1.2 * (1 - f.panic));
         const speed = Math.hypot(f.vx, f.vy);
         const top = MAX_SPEED + (PANIC_SPEED - MAX_SPEED) * f.panic;
         if (speed > top) {
