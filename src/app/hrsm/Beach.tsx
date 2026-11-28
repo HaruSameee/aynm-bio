@@ -50,7 +50,7 @@ function Shore({ variant }: { variant: "wide" | "narrow" }) {
 
 /**
   砂に突き立った赤い槍。2本の筋が螺旋にねじれて柄になり、先は二股に分かれる。
-  自前の図形で、本編の絵は使っていない。柄の端を砂に埋め、二股の先を空に向けている。
+  自前の図形で、本編の絵は使っていない。二股の穂先を砂に刺し、ねじれた柄の端を空に向けている。
 */
 const LANCE = (() => {
   const cx = 20;
@@ -80,7 +80,7 @@ const LANCE = (() => {
     }
     (wasFront ? front : back).push(seg);
   }
-  // 二股: ねじれの終わりから少し開いて、まっすぐ上へ
+  // 二股: ねじれの終わりから少し開いて、まっすぐ伸びる（描いたあと上下を反転するので、実際は下向きの穂先）
   const prongs = [1, -1].map(
     (sign) =>
       `M${f(cx + sign * amp)},${f(top)} C${f(cx + sign * amp)},${f(top - 10)} ${f(cx + sign * prong)},${f(top - 14)} ${f(cx + sign * prong)},${f(top - 24)} L${f(cx + sign * prong)},${tipBase}`,
@@ -97,9 +97,12 @@ const LANCE = (() => {
 function Lance() {
   return (
     <svg aria-hidden="true" className={styles.lance} viewBox="0 0 40 300">
-      <path className={styles.lanceBack} d={LANCE.back} fill="none" />
-      <path className={styles.lanceFront} d={LANCE.front} fill="none" />
-      <path className={styles.lanceTip} d={LANCE.tips} />
+      {/* 二股の穂先を砂に刺し、ねじれた柄の端を空に向ける（上下を反転して描く） */}
+      <g transform="translate(0 300) scale(1 -1)">
+        <path className={styles.lanceBack} d={LANCE.back} fill="none" />
+        <path className={styles.lanceFront} d={LANCE.front} fill="none" />
+        <path className={styles.lanceTip} d={LANCE.tips} />
+      </g>
       <path className={styles.lanceMound} d="M0,300 C8,288 14,289 20,290 C26,289 32,288 40,300 Z" />
     </svg>
   );
