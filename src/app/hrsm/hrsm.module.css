@@ -251,10 +251,11 @@
 }
 
 /*
-  赤い海の空は夜なので、水の模様は水面より下だけに出す。
+  赤い海の空は夜なので、水の模様と泡は水面より下だけに出す。
   --waterline（画面上の水面の高さ）は DiveEffects がスクロールに合わせて入れる。
 */
-.ocean[data-sea="red"] .light {
+.ocean[data-sea="red"] .light,
+.ocean[data-sea="red"] .drift {
   -webkit-mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 28px));
   mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 28px));
 }

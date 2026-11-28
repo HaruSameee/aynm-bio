@@ -198,6 +198,7 @@ export default function DiveEffects() {
         const r = beach?.getBoundingClientRect();
         const line = r ? Math.max(0, r.top + r.height * 0.56) : 0;
         light.style.setProperty("--waterline", `${Math.round(line)}px`);
+        canvas?.style.setProperty("--waterline", `${Math.round(line)}px`);
       }
       if (murk) murk.style.opacity = String(Math.min(1, d / 700) * 0.95);
       if (reduce) draw(0);
