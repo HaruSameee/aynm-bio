@@ -51,7 +51,9 @@
 
 /*
   尾を振る。体は「前」「胴の後ろ」「尾」の入れ子の <g>。後ろほど大きく、少し遅れて動く。
-  回す中心で迷わないよう transform-origin は 0 0 に固定し、関節の座標への平行移動ではさむ。
+  関節で曲げるのは rotate ではなく skewY と scaleX にしている。どちらも関節の縦の線（x = 関節）を
+  動かさないので、切れ目の重なりを薄くしても体と尾がずれて途切れることがない。
+  回す中心で迷わないよう transform-origin は 0 0 に固定し、関節の x への平行移動ではさむ。
   （SVG の中では px が viewBox の単位になる）
 */
 .front,
@@ -66,9 +68,9 @@
 }
 
 /*
-  横から見たサメ（side）は尾を左右（画面の奥と手前）に振る。上下には曲げない。
-  尾が奥や手前を向くほど横に縮んで見える。縮むのは左右どちらでも同じなので、尾の振りの半分の周期で回す。
-  尾がいちばん振れたとき（rotate の端）に、いちばん縮む。
+  横から見たサメ（side）は尾を左右（画面の奥と手前）に振る。
+  奥や手前を向くほど少し縮んで見えるが、縮みが強いと伸び縮みに見えるので控えめにし、
+  振っている感じは尾の小さな傾きで出す。尾がいちばん振れたとき（傾きの端）に、いちばん縮む。
 */
 .side .rear {
   animation-name: squashRear;
@@ -90,7 +92,7 @@
 
 @keyframes squashRear {
   from {
-    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) scaleX(0.94) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--mid-x) * 1px), 0) scaleX(0.97) translate(calc(var(--mid-x) * -1px), 0);
   }
   to {
     transform: none;
@@ -99,7 +101,7 @@
 
 @keyframes squashTail {
   from {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) scaleX(0.62) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) scaleX(0.86) translate(calc(var(--tail-x) * -1px), 0);
   }
   to {
     transform: none;
@@ -108,14 +110,14 @@
 
 @keyframes tiltTail {
   from {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-3deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(-5deg) translate(calc(var(--tail-x) * -1px), 0);
   }
   to {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(3deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(5deg) translate(calc(var(--tail-x) * -1px), 0);
   }
 }
 
-/* 上から見たシュモク（top）は素直に左右へ曲げる。前は胴の後ろと逆に少しだけ */
+/* 上から見たシュモク（top）は素直に左右へ曲げる。前は胴の後ろと逆に少しだけ（前は体ごと回すので rotate） */
 .top .front {
   animation-name: bendFront;
   animation-duration: var(--beat-half);
@@ -145,19 +147,19 @@
 
 @keyframes bendRear {
   from {
-    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(-5deg) translate(calc(var(--mid-x) * -1px), 0);
   }
   to {
-    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(5deg) translate(calc(var(--mid-x) * -1px), 0);
   }
 }
 
 @keyframes bendTail {
   from {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-13deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(-13deg) translate(calc(var(--tail-x) * -1px), 0);
   }
   to {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(13deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(13deg) translate(calc(var(--tail-x) * -1px), 0);
   }
 }
 
@@ -176,19 +178,19 @@
 
 @keyframes flukeRear {
   from {
-    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-2.5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(-2.5deg) translate(calc(var(--mid-x) * -1px), 0);
   }
   to {
-    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(2.5deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(2.5deg) translate(calc(var(--mid-x) * -1px), 0);
   }
 }
 
 @keyframes flukeTail {
   from {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-10deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(-10deg) translate(calc(var(--tail-x) * -1px), 0);
   }
   to {
-    transform: translate(calc(var(--tail-x) * 1px), calc(var(--joint-y) * 1px)) rotate(10deg) translate(calc(var(--tail-x) * -1px), calc(var(--joint-y) * -1px));
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(10deg) translate(calc(var(--tail-x) * -1px), 0);
   }
 }
 

@@ -101,7 +101,9 @@ export function Shark({ s }: { s: Swimmer }) {
     .filter(Boolean)
     .join(" ");
 
-  // 同じ形を3回描き、前・胴の後ろ・尾に切る。切れ目は少し重ねて隙間を出さない
+  // 同じ形を3回描き、前・胴の後ろ・尾に切る。曲げても関節の線は動かないので、重なりは継ぎ目が見えない程度の薄さでいい。
+  // 厚く重ねると、重なった部分だけ曲がり方が違って段になり、尾が途切れて見える
+  const lap = 1.5;
   const span = { y: -shape.h, height: shape.h * 3 };
   const body = (part: "f" | "r" | "t") => (
     <path clipPath={`url(#${id}${part})`} d={shape.d} fillRule="evenodd" />
@@ -112,13 +114,13 @@ export function Shark({ s }: { s: Swimmer }) {
       <svg className={styles.fish} viewBox={`0 0 ${shape.w} ${shape.h}`}>
         <defs>
           <clipPath id={`${id}f`}>
-            <rect x={-shape.w} width={shape.w + mid + 3} {...span} />
+            <rect x={-shape.w} width={shape.w + mid + lap} {...span} />
           </clipPath>
           <clipPath id={`${id}r`}>
-            <rect x={mid - 2} width={tail - mid + 5} {...span} />
+            <rect x={mid - lap} width={tail - mid + lap * 2} {...span} />
           </clipPath>
           <clipPath id={`${id}t`}>
-            <rect x={tail - 2} width={shape.w * 2} {...span} />
+            <rect x={tail - lap} width={shape.w * 2} {...span} />
           </clipPath>
         </defs>
         <g opacity={s.alpha}>
