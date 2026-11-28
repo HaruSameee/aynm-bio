@@ -770,6 +770,8 @@
   position: relative;
   z-index: 2;
   height: clamp(170px, 26svh, 240px);
+  /* 高さが端数になると下の海との間に1pxの隙間が出るので、1pxだけ重ねる */
+  margin-bottom: -1px;
 }
 
 .shore {
