@@ -6,10 +6,15 @@ import { Shark, type Swimmer } from "@/components/ocean/Shark";
 
 import styles from "./hrsm.module.css";
 
-/** 押したときにやってくるメガロドンの大きさ。高さは形の縦横比（296:110）から出す */
-const RATIO = 110 / 296;
-const MAX_W = () => Math.min(window.innerWidth * 1.3, 820);
-const MIN_W = 300;
+/**
+  押したときにやってくるメガロドンの大きさ。高さは形の縦横比（300:132）から出す。
+  水の空きの高さをほぼ埋める大きさにするので、横幅は画面より長くなることが多い（PCで約1,700px）。
+*/
+const RATIO = 132 / 300;
+const MAX_W = () => Math.min(window.innerWidth * 2.4, 1900);
+const MIN_W = 360;
+/** 横切る速さ（px/秒）。大きいほど時間をかけて通る */
+const SPEED = 75;
 
 /** 浜辺の絵の水面（高さの56%）が、いま画面のどこにあるか。DiveEffects と同じ求め方 */
 function waterline() {
@@ -43,7 +48,7 @@ function inDeepWater() {
 function visitor(top: number): Swimmer {
   const vh = window.innerHeight;
   const room = vh - top;
-  const w = Math.max(MIN_W, Math.min(MAX_W(), (room * 0.8) / RATIO));
+  const w = Math.max(MIN_W, Math.min(MAX_W(), (room * 0.9) / RATIO));
   const h = w * RATIO;
   // 収まるなら空きの少し上寄りに。収まらなければ画面の下に寄せる
   const y = room >= h ? top + (room - h) * 0.45 : Math.max(top, vh - h * 0.95);
@@ -52,10 +57,11 @@ function visitor(top: number): Swimmer {
     kind: "megalodon",
     w: `${Math.round(w)}px`,
     y: `${Math.round(y)}px`,
-    dur: 24,
+    // 画面の右外から左外まで（約1.1画面幅 + 体長）を一定の速さで
+    dur: Math.round((window.innerWidth * 1.1 + w) / SPEED),
     at: 0,
     color: deep ? "var(--foam)" : "var(--ink)",
-    alpha: deep ? 0.16 : 0.32,
+    alpha: deep ? 0.18 : 0.34,
     blur: 0.8,
     still: "10vw",
     wave: 1.2,
@@ -65,7 +71,7 @@ function visitor(top: number): Swimmer {
 }
 
 /**
-  水面0mのあたり（浜辺の砂が画面の下半分にある）で押したときは、砂の下端が画面の4割の高さに来るまで
+  水面0mのあたり（浜辺の砂が画面の下半分にある）で押したときは、砂の下端が画面の3割の高さに来るまで
   少しだけ潜る。空と砂ばかりで海がほとんど見えず、メガロドンの通る水もないため。戻り先の砂の下端の位置を返す。
 */
 function diveToWater(): number {
@@ -73,8 +79,8 @@ function diveToWater(): number {
   const bottom = beachBottom();
   if (bottom <= vh * 0.55) return bottom;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollBy({ top: bottom - vh * 0.4, behavior: reduce ? "auto" : "smooth" });
-  return vh * 0.4;
+  window.scrollBy({ top: bottom - vh * 0.3, behavior: reduce ? "auto" : "smooth" });
+  return vh * 0.3;
 }
 
 /**
