@@ -40,15 +40,6 @@
   --flip: -1;
 }
 
-/* 開いた口と牙。口は水の奥の色、牙は明るく（濃さは Shark.tsx で体の濃さから決める） */
-.mouth {
-  fill: var(--abyss, #040a16);
-}
-
-.teeth {
-  fill: var(--foam, #eef8f7);
-}
-
 /*
   尾を振る。体は「前」「胴の後ろ」「尾」の入れ子の <g>。後ろほど大きく、少し遅れて動く。
   関節で曲げるのは rotate ではなく skewY と scaleX にしている。どちらも関節の縦の線（x = 関節）を
@@ -318,9 +309,9 @@
   transition: opacity 1.6s ease;
 }
 
-/* 赤い海の空は夜なので、日の光は差さない */
+/* 赤い海の空は夜なので、光の筋と揺らめきは月の光くらいに弱める（消すと水中の質感がなくなって単調になる） */
 :global([data-sea="red"]) .sunlight {
-  opacity: 0;
+  opacity: 0.6;
 }
 
 .rays {

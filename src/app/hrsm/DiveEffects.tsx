@@ -171,7 +171,8 @@ export default function DiveEffects() {
         const glow = g.createRadialGradient(px, py, 0, px, py, q.r);
         glow.addColorStop(0, FOAM);
         glow.addColorStop(1, FOAM_CLEAR);
-        g.globalAlpha = q.k * (1 - frac * 0.6) * life;
+        // 光のにじみは生き物ではないので、赤い海でも残す
+        g.globalAlpha = q.k * (1 - frac * 0.6);
         g.fillStyle = glow;
         g.beginPath();
         g.arc(px, py, q.r, 0, Math.PI * 2);

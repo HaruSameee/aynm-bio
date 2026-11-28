@@ -105,8 +105,10 @@ export function Shark({ s }: { s: Swimmer }) {
   // 厚く重ねると、重なった部分だけ曲がり方が違って段になり、尾が途切れて見える
   const lap = 1.5;
   const span = { y: -shape.h, height: shape.h * 3 };
+  // 口と牙は体の影に切り込む。evenodd なので、口の形で穴があき、その中の牙の形がまた体の色で埋まる
+  const d = [shape.d, shape.mouth, shape.teeth].filter(Boolean).join(" ");
   const body = (part: "f" | "r" | "t") => (
-    <path clipPath={`url(#${id}${part})`} d={shape.d} fillRule="evenodd" />
+    <path clipPath={`url(#${id}${part})`} d={d} fillRule="evenodd" />
   );
 
   return (
@@ -135,16 +137,10 @@ export function Shark({ s }: { s: Swimmer }) {
             </g>
           </g>
         </g>
-        {/* 口と牙、発光は体の透明度に引っぱられないよう外に出し、前の部分と一緒に動かす */}
-        {shape.mouth || shape.glow ? (
+        {/* 発光は体の透明度に引っぱられないよう外に出し、前の部分と一緒に動かす */}
+        {shape.glow ? (
           <g className={styles.front}>
-            {shape.mouth ? (
-              <path className={styles.mouth} d={shape.mouth} opacity={Math.min(0.85, s.alpha * 2.4)} />
-            ) : null}
-            {shape.teeth ? (
-              <path className={styles.teeth} d={shape.teeth} opacity={Math.min(0.92, s.alpha * 2.5 + 0.3)} />
-            ) : null}
-            {shape.glow ? <path className={styles.glow} d={shape.glow} /> : null}
+            <path className={styles.glow} d={shape.glow} />
           </g>
         ) : null}
       </svg>

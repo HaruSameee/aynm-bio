@@ -64,7 +64,7 @@
 }
 
 /*
-  セカンドインパクトのあとの赤い海。ゴルゴダオブジェクトの横のボタンで切り替わる。
+  セカンドインパクトのあとの赤い海。浜辺の槍の横のボタンで切り替わる。
   文字の濃さは青い海と同じくらいになるように選んでいる（--ink は --lagoon の上で約6.5:1、--reef の上で約5.2:1）。
 */
 .ocean[data-sea="red"] {
@@ -747,7 +747,7 @@
   margin-top: 2.4em;
 }
 
-/* ---------- 水深0mの浜辺とゴルゴダオブジェクト ---------- */
+/* ---------- 水深0mの浜辺とロンギヌスの槍 ---------- */
 
 .beach {
   position: relative;
@@ -793,7 +793,7 @@
   stroke-width: 1.5;
 }
 
-/* 砂の台地に立つ。台地の高さは浜辺の高さの約37% */
+/* 砂の台地に槍と切り替えボタン。台地の高さは浜辺の高さの約37% */
 .object {
   position: absolute;
   right: calc(var(--gauge) + 7%);
@@ -803,28 +803,36 @@
   gap: clamp(10px, 2vw, 22px);
 }
 
-.golgotha {
+.lance {
   display: block;
-  height: clamp(130px, 30vw, 300px);
-  aspect-ratio: 1 / 3;
-  transform: rotate(-3deg);
+  height: clamp(170px, 38vw, 360px);
+  aspect-ratio: 40 / 300;
+  transform: rotate(-7deg);
   transform-origin: 50% 100%;
   filter: drop-shadow(10px 4px 6px rgba(0, 0, 0, 0.22));
 }
 
-.golgothaBody {
-  fill: #0c0c10;
+.lanceBack,
+.lanceFront {
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.golgothaEdge {
-  fill: #2c2c36;
+/* ねじれの奥に回った筋は暗く、手前の筋は明るい赤 */
+.lanceBack {
+  stroke: #5e0c15;
 }
 
-.glyphs {
-  fill: rgba(255, 255, 255, 0.86);
+.lanceFront {
+  stroke: #b3222c;
 }
 
-.golgothaMound {
+.lanceTip {
+  fill: #b3222c;
+}
+
+.lanceMound {
   fill: var(--sand);
 }
 

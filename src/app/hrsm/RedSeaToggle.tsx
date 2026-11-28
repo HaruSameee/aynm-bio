@@ -9,7 +9,7 @@ function oceanRoot() {
   return document.querySelector<HTMLElement>("[data-ocean]");
 }
 
-/** ゴルゴダオブジェクトの横に立てる、海を赤くするボタン */
+/** 浜辺の槍の横に立てる、海を赤くするボタン */
 export default function RedSeaToggle() {
   const [red, setRed] = useState(false);
 

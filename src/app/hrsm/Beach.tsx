@@ -10,7 +10,7 @@ const SWELL = (() => {
 
 /**
   水深0m。右に砂の台地があり、左へ下る斜面が水に入っていく断面。
-  広い画面と狭い画面で波打ち際の位置を変える（狭い画面では台地を広くしてオブジェクトを載せる）。
+  広い画面と狭い画面で波打ち際の位置を変える（狭い画面では台地を広くして槍を立てる）。
 */
 const SAND = {
   wide: "M260,200 C380,168 470,132 555,112 C630,94 680,80 760,76 L1000,72 L1000,200 Z",
@@ -48,21 +48,59 @@ function Shore({ variant }: { variant: "wide" | "narrow" }) {
   );
 }
 
-/** 十字がいくつも連なった黒いかたち。白い紋様が縦に走る。自前の図形で、本編の絵は使っていない */
-function Golgotha() {
+/**
+  砂に突き立った赤い槍。2本の筋が螺旋にねじれて柄になり、先は二股に分かれる。
+  自前の図形で、本編の絵は使っていない。柄の端を砂に埋め、二股の先を空に向けている。
+*/
+const LANCE = (() => {
+  const cx = 20;
+  const amp = 4.2;
+  const period = 24;
+  const bottom = 300;
+  // ねじれの終わりで2本がちょうど左右に開くよう、周期の 1/4 ずれた高さで止める
+  const top = bottom - period * 8.25;
+  const prong = 5.6;
+  const tipBase = 26;
+  const f = (v: number) => +v.toFixed(1);
+  const back: string[] = [];
+  const front: string[] = [];
+  for (const sign of [1, -1]) {
+    let seg = "";
+    let wasFront: boolean | null = null;
+    for (let y = bottom; y >= top - 0.01; y -= 1) {
+      const t = ((bottom - y) / period) * 2 * Math.PI;
+      const x = cx + sign * amp * Math.sin(t);
+      const isFront = sign * Math.cos(t) > 0;
+      if (wasFront !== null && isFront !== wasFront) {
+        (wasFront ? front : back).push(seg + `L${f(x)},${f(y)}`);
+        seg = "";
+      }
+      seg += `${seg ? "L" : "M"}${f(x)},${f(y)}`;
+      wasFront = isFront;
+    }
+    (wasFront ? front : back).push(seg);
+  }
+  // 二股: ねじれの終わりから少し開いて、まっすぐ上へ
+  const prongs = [1, -1].map(
+    (sign) =>
+      `M${f(cx + sign * amp)},${f(top)} C${f(cx + sign * amp)},${f(top - 10)} ${f(cx + sign * prong)},${f(top - 14)} ${f(cx + sign * prong)},${f(top - 24)} L${f(cx + sign * prong)},${tipBase}`,
+  );
+  const tips = [1, -1]
+    .map((sign) => {
+      const x = cx + sign * prong;
+      return `M${f(x - 1.9)},${tipBase} L${f(x + 1.9)},${tipBase} L${f(x + sign * 0.6)},3 Z`;
+    })
+    .join(" ");
+  return { back: back.join(" "), front: [...front, ...prongs].join(" "), tips };
+})();
+
+function Lance() {
   return (
-    <svg aria-hidden="true" className={styles.golgotha} viewBox="0 0 80 240">
-      <g className={styles.golgothaBody}>
-        <path d="M33,6 h14 v26 h20 v12 h-20 v38 h29 v12 h-29 v46 h17 v12 h-17 v80 h-14 v-80 h-17 v-12 h17 v-46 h-29 v-12 h29 v-38 h-20 v-12 h20 Z" />
-        {/* 横木の端から立つ小さな十字。重なって連なって見えるように */}
-        <path d="M5,78 h6 v-10 h5 v10 h0 v30 h-5 v-10 h-6 Z M64,78 h5 v-10 h6 v40 h-6 v-10 h-5 Z M17,136 h5 v-8 h5 v28 h-5 v-8 h-5 Z M53,128 h5 v28 h-5 v-8 h-5 v-12 h5 Z" />
-        <path className={styles.golgothaEdge} d="M33,6 h3 v226 h-3 Z M5,82 h29 v2 h-29 Z" />
-      </g>
-      <g className={styles.glyphs}>
-        <path d="M38.5,14 h3 v5 h-3 Z M38.5,24 h3 v2 h-3 Z M38.5,52 h3 v6 h-3 Z M38.5,62 h3 v3 h-3 Z M38.5,104 h3 v7 h-3 Z M38.5,116 h3 v2 h-3 Z M38.5,122 h3 v4 h-3 Z M38.5,168 h3 v6 h-3 Z M38.5,180 h3 v3 h-3 Z M38.5,198 h3 v5 h-3 Z" />
-        <path d="M14,86.5 h4 v3 h-4 Z M22,86.5 h2 v3 h-2 Z M56,86.5 h5 v3 h-5 Z M64,86.5 h2 v3 h-2 Z M24,36.5 h3 v3 h-3 Z M53,36.5 h4 v3 h-4 Z M23,150.5 h3 v3 h-3 Z M54,150.5 h3 v3 h-3 Z" />
-      </g>
-      <path className={styles.golgothaMound} d="M4,240 C14,224 26,226 40,228 C54,226 66,224 76,240 Z" />
+    <svg aria-hidden="true" className={styles.lance} viewBox="0 0 40 300">
+      <path className={styles.lanceBack} d={LANCE.back} fill="none" />
+      <path className={styles.lanceFront} d={LANCE.front} fill="none" />
+      <path className={styles.lanceTip} d={LANCE.tips} />
+      <path className={styles.lanceMound} d="M0,300 C8,288 14,289 20,290 C26,289 32,288 40,300 Z" />
     </svg>
   );
 }
@@ -75,7 +113,7 @@ export default function Beach() {
       <Shore variant="narrow" />
       <div className={styles.object}>
         <RedSeaToggle />
-        <Golgotha />
+        <Lance />
       </div>
     </div>
   );
