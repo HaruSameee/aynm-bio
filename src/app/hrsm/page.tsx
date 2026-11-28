@@ -152,19 +152,19 @@ const mix = (color: string, pct: number) => `color-mix(in srgb, var(${color}) ${
   深海のカラスザメは体がほぼ見えず、腹の発光だけが見える。
 */
 const sea = {
-  // 表層の手前: シュモクザメの小さな群れ
+  // 表層の手前: シュモクザメの小さな群れ（群れなので上下の動きはそろえる）
   o1: [
-    { kind: "hammerhead", w: "84px", y: "16%", dur: 34, at: -6, fill: mix("--ink", 20), reverse: true, still: "14vw" },
-    { kind: "hammerhead", w: "70px", y: "42%", dur: 34, at: -8.4, fill: mix("--ink", 16), reverse: true, still: "30vw" },
-    { kind: "hammerhead", w: "62px", y: "64%", dur: 34, at: -10.2, fill: mix("--ink", 12), reverse: true, still: "8vw", wideOnly: true },
+    { kind: "hammerhead", w: "84px", y: "16%", dur: 34, at: -6, fill: mix("--ink", 20), reverse: true, still: "14vw", wave: 1, slope: -5 },
+    { kind: "hammerhead", w: "70px", y: "42%", dur: 34, at: -8.4, fill: mix("--ink", 16), reverse: true, still: "30vw", wave: 1, slope: -5 },
+    { kind: "hammerhead", w: "62px", y: "64%", dur: 34, at: -10.2, fill: mix("--ink", 12), reverse: true, still: "8vw", wideOnly: true, wave: 1, slope: -5 },
   ],
   // 表層: ゆっくり通りすぎるジンベエザメ
   shallows: [
-    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, fill: mix("--ink", 10), blur: 1, still: "38vw" },
+    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, fill: mix("--ink", 10), blur: 1, still: "38vw", wave: 1, slope: 2 },
   ],
   // 中深層の手前: ホホジロと、遠くのオナガザメ
   o2: [
-    { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, fill: mix("--trench", 40), reverse: true, blur: 1.5, still: "50vw", wideOnly: true },
+    { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, fill: mix("--trench", 40), reverse: true, blur: 1.5, still: "50vw", wideOnly: true, slope: -7 },
     { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, fill: mix("--dusk", 62) },
   ],
   // 中深層: 作品の後ろを横切るノコギリザメ
@@ -173,7 +173,7 @@ const sea = {
   ],
   // 漸深層の手前: ミツクリザメと、光るカラスザメ
   o3: [
-    { kind: "goblin", w: "min(92vw, 560px)", y: "18%", dur: 66, at: -27, fill: mix("--foam", 8) },
+    { kind: "goblin", w: "min(92vw, 560px)", y: "18%", dur: 66, at: -27, fill: mix("--foam", 8), slope: -5 },
     { kind: "lantern", w: "104px", y: "70%", dur: 44, at: -9, fill: mix("--foam", 5), reverse: true, still: "60vw" },
   ],
   // 漸深層: ラブカ、ゆっくりのニシオンデンザメ、もう1匹のカラスザメ

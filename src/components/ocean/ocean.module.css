@@ -45,12 +45,38 @@
   filter: drop-shadow(0 0 1.5px #ffe6a3) drop-shadow(0 0 4px rgba(255, 230, 163, 0.7));
 }
 
+/*
+  横切りながら、ゆるい波（--wave）と全体の傾き（--slope）で上下にも動く。単位は vw。
+  体の傾きは進む向きに合わせる（--wave-tilt と --slope-tilt は Shark.tsx で角度にしてある）。
+  左向きのサメは rotate が正で鼻先が上がる。逆向き（.rev）は同じ道を逆にたどるので、符号はそのままで合う。
+*/
 @keyframes swim {
-  from {
-    transform: translateX(105vw);
+  0% {
+    transform: translate(105vw, calc((0 * var(--wave) - 0.5 * var(--slope)) * 1vw)) rotate(calc(-1deg * (1.0 * var(--wave-tilt) + var(--slope-tilt))));
   }
-  to {
-    transform: translateX(calc(-1 * var(--w) - 5vw));
+  12.5% {
+    transform: translate(calc(91.875vw - 0.125 * (var(--w) + 5vw)), calc((0.707 * var(--wave) - 0.375 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  25% {
+    transform: translate(calc(78.75vw - 0.25 * (var(--w) + 5vw)), calc((1.0 * var(--wave) - 0.25 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  37.5% {
+    transform: translate(calc(65.625vw - 0.375 * (var(--w) + 5vw)), calc((0.707 * var(--wave) - 0.125 * var(--slope)) * 1vw)) rotate(calc(-1deg * (-0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  50% {
+    transform: translate(calc(52.5vw - 0.5 * (var(--w) + 5vw)), calc((0 * var(--wave) + 0.0 * var(--slope)) * 1vw)) rotate(calc(-1deg * (-1.0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  62.5% {
+    transform: translate(calc(39.375vw - 0.625 * (var(--w) + 5vw)), calc((-0.707 * var(--wave) + 0.125 * var(--slope)) * 1vw)) rotate(calc(-1deg * (-0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  75% {
+    transform: translate(calc(26.25vw - 0.75 * (var(--w) + 5vw)), calc((-1.0 * var(--wave) + 0.25 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  87.5% {
+    transform: translate(calc(13.125vw - 0.875 * (var(--w) + 5vw)), calc((-0.707 * var(--wave) + 0.375 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  100% {
+    transform: translate(calc(-1 * var(--w) - 5vw), calc((0 * var(--wave) + 0.5 * var(--slope)) * 1vw)) rotate(calc(-1deg * (1.0 * var(--wave-tilt) + var(--slope-tilt))));
   }
 }
 

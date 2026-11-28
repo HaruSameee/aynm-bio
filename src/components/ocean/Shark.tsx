@@ -24,10 +24,28 @@ export type Swimmer = {
   still?: string;
   /** 狭い画面では出さない */
   wideOnly?: boolean;
+  /** 上下にゆれる波の大きさ（vw）。省略すると1匹ごとに少しずつ違う値 */
+  wave?: number;
+  /** 横切るあいだに全体で上下する量（vw）。正なら画面の左ほど低い。省略すると1匹ごとに違う値 */
+  slope?: number;
 };
+
+/** 画面を横切る道のりのおおよその長さ（vw）。上下の動きから体の傾きを出すのに使う */
+const PATH_VW = 115;
+const DEG = 180 / Math.PI;
+
+/** 指定がないときの上下の動き。設定から決まる値なので、描くたびに変わらない */
+function drift(s: Swimmer) {
+  let h = Math.round(s.dur * 7 + Math.abs(s.at) * 13);
+  for (const c of s.kind) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  const wave = s.wave ?? 0.8 + (h % 7) * 0.2;
+  const slope = s.slope ?? (3 + (h % 8)) * ((h >> 3) % 2 ? 1 : -1);
+  return { wave, slope };
+}
 
 export function Shark({ s }: { s: Swimmer }) {
   const shape = SHARKS[s.kind];
+  const { wave, slope } = drift(s);
   const style = {
     "--w": s.w,
     "--y": s.y,
@@ -37,6 +55,11 @@ export function Shark({ s }: { s: Swimmer }) {
     "--blur": s.blur ? `${s.blur}px` : undefined,
     "--still": s.still ?? "22vw",
     "--bob": `${(3.6 + (s.dur % 7) * 0.4).toFixed(1)}s`,
+    "--wave": wave,
+    "--slope": slope,
+    // 進む向きの傾き（度）: 波の分は 2π·wave、全体の分は slope を道のりで割る
+    "--wave-tilt": +(((2 * Math.PI * wave) / PATH_VW) * DEG).toFixed(2),
+    "--slope-tilt": +((slope / PATH_VW) * DEG).toFixed(2),
   } as CSSProperties;
 
   const cls = [
