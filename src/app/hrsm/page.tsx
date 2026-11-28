@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Fragment } from "react";
 import { DM_Mono, Klee_One, Zen_Kaku_Gothic_New } from "next/font/google";
 
+import { Sharks, type Swimmer } from "@/components/ocean/Shark";
+
 import DiveEffects from "./DiveEffects";
 import AnonContacts from "./AnonContacts";
 import MailLink from "./MailLink";
@@ -143,20 +145,43 @@ function LinkRow({ row }: { row: Row }) {
   );
 }
 
-const SHARK_PATH =
-  "M4,50C28,34 62,28 96,29L118,6C116,18 120,27 132,31C160,35 184,41 204,44L236,12C226,30 220,42 219,50L232,74C218,66 208,58 200,53C176,58 152,62 128,63L108,63L106,86C98,76 88,66 80,62C52,62 24,58 4,50Z";
+const mix = (color: string, pct: number) => `color-mix(in srgb, var(${color}) ${pct}%, transparent)`;
 
-function Shark({ reverse = false }: { reverse?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={reverse ? `${styles.shark} ${styles.rev}` : styles.shark}
-      viewBox="0 0 240 90"
-    >
-      <path d={SHARK_PATH} />
-    </svg>
-  );
-}
+/**
+  深さごとに泳いでいるサメ。浅いほど影は濃く、深いほど水に溶けて淡くなる。
+  深海のカラスザメは体がほぼ見えず、腹の発光だけが見える。
+*/
+const sea = {
+  // 表層の手前: シュモクザメの小さな群れ
+  o1: [
+    { kind: "hammerhead", w: "84px", y: "16%", dur: 34, at: -6, fill: mix("--ink", 20), reverse: true, still: "14vw" },
+    { kind: "hammerhead", w: "70px", y: "42%", dur: 34, at: -8.4, fill: mix("--ink", 16), reverse: true, still: "30vw" },
+    { kind: "hammerhead", w: "62px", y: "64%", dur: 34, at: -10.2, fill: mix("--ink", 12), reverse: true, still: "8vw", wideOnly: true },
+  ],
+  // 表層: ゆっくり通りすぎるジンベエザメ
+  shallows: [
+    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, fill: mix("--ink", 10), blur: 1, still: "38vw" },
+  ],
+  // 中深層の手前: ホホジロと、遠くのオナガザメ
+  o2: [
+    { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, fill: mix("--trench", 40), reverse: true, blur: 1.5, still: "50vw", wideOnly: true },
+    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, fill: mix("--dusk", 62) },
+  ],
+  // 中深層: 作品の後ろを横切るノコギリザメ
+  mid: [
+    { kind: "sawshark", w: "min(70vw, 380px)", y: "58%", dur: 70, at: -12, fill: mix("--foam", 6), reverse: true, still: "46vw", wideOnly: true },
+  ],
+  // 漸深層の手前: ミツクリザメと、光るカラスザメ
+  o3: [
+    { kind: "goblin", w: "min(92vw, 560px)", y: "18%", dur: 66, at: -27, fill: mix("--foam", 8) },
+    { kind: "lantern", w: "104px", y: "70%", dur: 44, at: -9, fill: mix("--foam", 5), reverse: true, still: "60vw" },
+  ],
+  // 深海層: ラブカともう1匹のカラスザメ
+  deep: [
+    { kind: "frilled", w: "min(84vw, 500px)", y: "26%", dur: 84, at: -50, fill: mix("--foam", 6), still: "20vw" },
+    { kind: "lantern", w: "78px", y: "78%", dur: 40, at: -22, fill: mix("--foam", 5), still: "70vw", wideOnly: true },
+  ],
+} satisfies Record<string, ReadonlyArray<Swimmer>>;
 
 function Eyebrow({ depth, zone }: { depth: string; zone: string }) {
   return (
@@ -174,7 +199,6 @@ export default function HrsmPage() {
 
       <main>
         <header className={`${styles.zone} ${styles.surface}`}>
-          <div className={styles.rays} />
           <div className={styles.col}>
             <Eyebrow depth="0" zone="水面" />
             <h1 className={styles.name}>春鮫</h1>
@@ -200,10 +224,11 @@ export default function HrsmPage() {
         </header>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o1}`}>
-          <Shark />
+          <Sharks list={sea.o1} />
         </div>
 
         <section className={`${styles.zone} ${styles.shallows}`} id="skills">
+          <Sharks list={sea.shallows} />
           <div className={styles.col}>
             <Eyebrow depth="10" zone="表層" />
             <h2 className={styles.heading}>できること</h2>
@@ -219,10 +244,11 @@ export default function HrsmPage() {
         </section>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o2}`}>
-          <Shark reverse />
+          <Sharks list={sea.o2} />
         </div>
 
         <section className={`${styles.zone} ${styles.mid}`} id="works">
+          <Sharks list={sea.mid} />
           <div className={styles.col}>
             <Eyebrow depth="200" zone="中深層" />
             <h2 className={styles.heading}>つくったもの</h2>
@@ -256,10 +282,11 @@ export default function HrsmPage() {
         </section>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o3}`}>
-          <Shark />
+          <Sharks list={sea.o3} />
         </div>
 
         <section className={`${styles.zone} ${styles.deep}`} id="hobbies">
+          <Sharks list={sea.deep} />
           <div className={styles.col}>
             <Eyebrow depth="1,000" zone="漸深層" />
             <h2 className={styles.heading}>すきなこと</h2>

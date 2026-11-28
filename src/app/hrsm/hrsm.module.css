@@ -115,54 +115,17 @@
 
 /* ---------- surface ---------- */
 
-.rays {
-  position: absolute;
+/* 水中の光と減衰。DiveEffects が水深に合わせて opacity を変える */
+.light,
+.murk {
+  position: fixed;
   inset: 0;
-  overflow: hidden;
+  z-index: 1;
   pointer-events: none;
 }
 
-.rays::before,
-.rays::after {
-  content: "";
-  position: absolute;
-  top: -10%;
-  left: -25%;
-  width: 150%;
-  height: 125%;
-  transform-origin: 50% 0;
-  -webkit-mask-image: linear-gradient(#000, transparent 88%);
-  mask-image: linear-gradient(#000, transparent 88%);
-  animation: sway 15s ease-in-out infinite alternate;
-}
-
-.rays::before {
-  background: repeating-linear-gradient(
-    101deg,
-    transparent 0 7%,
-    color-mix(in srgb, var(--light) 70%, transparent) 9% 11%,
-    transparent 13% 23%
-  );
-}
-
-.rays::after {
-  background: repeating-linear-gradient(
-    97deg,
-    transparent 0 12%,
-    color-mix(in srgb, var(--light) 55%, transparent) 13.5% 14.5%,
-    transparent 16% 31%
-  );
-  animation-duration: 23s;
-  animation-direction: alternate-reverse;
-}
-
-@keyframes sway {
-  from {
-    transform: skewX(-6deg) translateX(-2%);
-  }
-  to {
-    transform: skewX(5deg) translateX(2%);
-  }
+.murk {
+  opacity: 0;
 }
 
 .surface .col {
@@ -286,65 +249,6 @@
     transform: scaleY(0);
     transform-origin: bottom;
   }
-}
-
-/* ---------- shark ---------- */
-
-.shark {
-  position: absolute;
-  left: 0;
-  top: var(--y);
-  width: var(--w);
-  height: auto;
-  fill: var(--fill);
-  animation: swim var(--dur) linear infinite;
-  animation-delay: var(--at);
-}
-
-.rev {
-  animation-name: swimRev;
-}
-
-@keyframes swim {
-  from {
-    transform: translateX(105vw);
-  }
-  to {
-    transform: translateX(calc(-1 * var(--w) - 5vw));
-  }
-}
-
-@keyframes swimRev {
-  from {
-    transform: translateX(calc(-1 * var(--w) - 5vw)) scaleX(-1);
-  }
-  to {
-    transform: translateX(105vw) scaleX(-1);
-  }
-}
-
-.o1 .shark {
-  --w: 110px;
-  --y: 34%;
-  --dur: 46s;
-  --at: -19s;
-  --fill: color-mix(in srgb, var(--ink) 16%, transparent);
-}
-
-.o2 .shark {
-  --w: min(74vw, 440px);
-  --y: 26%;
-  --dur: 38s;
-  --at: -15s;
-  --fill: color-mix(in srgb, var(--dusk) 62%, transparent);
-}
-
-.o3 .shark {
-  --w: min(96vw, 600px);
-  --y: 22%;
-  --dur: 64s;
-  --at: -27s;
-  --fill: color-mix(in srgb, var(--foam) 7%, transparent);
 }
 
 /* ---------- zone content ---------- */
@@ -680,19 +584,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rays::before,
-  .rays::after,
   .hint::before {
     animation: none;
-  }
-
-  .shark {
-    animation: none;
-    transform: translateX(22vw);
-  }
-
-  .rev {
-    transform: translateX(22vw) scaleX(-1);
   }
 
   .row .go {

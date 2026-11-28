@@ -1,0 +1,258 @@
+/*
+  海の背景で使う共通パーツ（/hrsm とブログ）。
+  - .swimmer … 背景を横切るサメ。動かすのは transform だけ
+  - .sunlight … 水面から差しこむ光の筋とコースティクス（揺らめく網目の光）
+  - .murk … 深くなるほど周りが沈んで見える減衰
+  - .snow … 漂う粒（マリンスノー）。タイルを transform で流すだけ
+*/
+
+/* ---------- サメ ---------- */
+
+.swimmer {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--w);
+  pointer-events: none;
+  animation: swim var(--dur) linear var(--at) infinite;
+  will-change: transform;
+}
+
+.rev {
+  animation-direction: reverse;
+}
+
+.fish {
+  --flip: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--fill);
+  animation: bob var(--bob, 4.5s) ease-in-out infinite alternate;
+}
+
+.rev .fish {
+  --flip: -1;
+}
+
+.far .fish {
+  filter: blur(var(--blur));
+}
+
+.glow {
+  fill: #ffe6a3;
+  filter: drop-shadow(0 0 1.5px #ffe6a3) drop-shadow(0 0 4px rgba(255, 230, 163, 0.7));
+}
+
+@keyframes swim {
+  from {
+    transform: translateX(105vw);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--w) - 5vw));
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: scaleX(var(--flip)) translateY(-4%) rotate(-0.8deg);
+  }
+  to {
+    transform: scaleX(var(--flip)) translateY(4%) rotate(0.8deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .wideOnly {
+    display: none;
+  }
+}
+
+/* ---------- 光の筋とコースティクス ---------- */
+
+.sunlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rays {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(#000, transparent 82%);
+  mask-image: linear-gradient(#000, transparent 82%);
+}
+
+.rays::before,
+.rays::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: -25%;
+  width: 150%;
+  height: 125%;
+  transform-origin: 50% 0;
+  animation: sway 15s ease-in-out infinite alternate;
+}
+
+.rays::before {
+  background: repeating-linear-gradient(
+    101deg,
+    transparent 0 7%,
+    rgba(255, 255, 255, 0.5) 9% 11%,
+    transparent 13% 23%
+  );
+}
+
+.rays::after {
+  background: repeating-linear-gradient(
+    97deg,
+    transparent 0 12%,
+    rgba(255, 255, 255, 0.38) 13.5% 14.5%,
+    transparent 16% 31%
+  );
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sway {
+  from {
+    transform: skewX(-7deg) translateX(-2%);
+  }
+  to {
+    transform: skewX(6deg) translateX(2%);
+  }
+}
+
+/* 2枚の網目を別の向き・速さで流して、重なりで光が揺らめいて見えるようにする */
+.caustics {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(#000 10%, rgba(0, 0, 0, 0.35) 55%, transparent 90%);
+  mask-image: linear-gradient(#000 10%, rgba(0, 0, 0, 0.35) 55%, transparent 90%);
+}
+
+.caustics::before,
+.caustics::after {
+  content: "";
+  position: absolute;
+  top: -560px;
+  left: -560px;
+  right: 0;
+  bottom: 0;
+  background: url("/ocean/caustics.png") 0 0 / 384px 384px;
+  animation: causticA 46s linear infinite;
+  will-change: transform;
+}
+
+.caustics::after {
+  background-size: 544px 544px;
+  opacity: 0.7;
+  animation-name: causticB;
+  animation-duration: 33s;
+}
+
+@keyframes causticA {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(384px, 384px);
+  }
+}
+
+@keyframes causticB {
+  from {
+    transform: translate(544px, 0);
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+/* ---------- 深さによる減衰 ---------- */
+
+.murk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 85% at 50% 30%, transparent 45%, rgba(2, 8, 18, 0.62) 100%);
+}
+
+/* ---------- 漂う粒 ---------- */
+
+.snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow::before,
+.snow::after {
+  content: "";
+  position: absolute;
+  inset: -360px 0 0;
+  background-image:
+    radial-gradient(circle at 14% 22%, rgba(238, 248, 247, 0.55) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 63% 9%, rgba(238, 248, 247, 0.4) 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 81% 57%, rgba(238, 248, 247, 0.5) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 37% 71%, rgba(238, 248, 247, 0.35) 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 52% 41%, rgba(255, 230, 163, 0.55) 0 0.9px, transparent 2.2px);
+  background-size: 300px 360px;
+  animation: snowfall 70s linear infinite;
+  will-change: transform;
+}
+
+.snow::after {
+  inset: -480px 0 0;
+  background-size: 420px 480px;
+  opacity: 0.6;
+  filter: blur(1.2px);
+  animation-duration: 48s;
+  animation-name: snowfallNear;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(360px);
+  }
+}
+
+@keyframes snowfallNear {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(480px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swimmer {
+    animation: none;
+    transform: translateX(var(--still));
+  }
+
+  .fish {
+    animation: none;
+    transform: scaleX(var(--flip));
+  }
+
+  .rays::before,
+  .rays::after,
+  .caustics::before,
+  .caustics::after,
+  .snow::before,
+  .snow::after {
+    animation: none;
+  }
+}

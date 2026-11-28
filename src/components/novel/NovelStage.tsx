@@ -1,24 +1,33 @@
 import type { ReactNode } from "react";
 
+import { Sharks, Sunlight, type Swimmer } from "@/components/ocean/Shark";
+import ocean from "@/components/ocean/ocean.module.css";
+
 import { novelFontClass } from "./fonts";
 import styles from "./novel.module.css";
 
-// 背景（空と水面）とフォントだけを受け持つ外枠
+const shade = (a: number) => `rgba(2, 12, 28, ${a})`;
+
+/** 本文の邪魔にならないよう、遠くを淡く泳がせる */
+const sea: ReadonlyArray<Swimmer> = [
+  { kind: "whale", w: "min(80vw, 520px)", y: "16%", dur: 120, at: -64, fill: shade(0.3), blur: 1.5, still: "40vw" },
+  { kind: "hammerhead", w: "64px", y: "50%", dur: 48, at: -14, fill: shade(0.4), reverse: true, still: "12vw" },
+  { kind: "hammerhead", w: "52px", y: "57%", dur: 48, at: -16.5, fill: shade(0.32), reverse: true, still: "20vw", wideOnly: true },
+  { kind: "thresher", w: "min(44vw, 280px)", y: "72%", dur: 74, at: -30, fill: shade(0.34), blur: 1, still: "58vw" },
+  { kind: "lantern", w: "84px", y: "86%", dur: 52, at: -8, fill: "rgba(238, 248, 247, 0.04)", reverse: true, still: "76vw", wideOnly: true },
+];
+
+// 背景（/hrsm と同じ海の、少し潜ったあたり）とフォントだけを受け持つ外枠
 export default function NovelStage({ children }: { children: ReactNode }) {
   return (
     <div className={`${styles.stage} ${novelFontClass}`}>
       <div aria-hidden className={styles.backdrop}>
-        <div className={styles.sky} />
-        <div className={styles.sun} />
-        <div className={`${styles.cloud} ${styles.cloudA}`} />
-        <div className={`${styles.cloud} ${styles.cloudB}`} />
-        <div className={`${styles.cloud} ${styles.cloudC}`} />
-        <div className={styles.sea}>
-          <div className={styles.seaShine} />
-          <div className={styles.seaWaves} />
-        </div>
-        <div className={styles.motes} />
-        <div className={styles.vignette} />
+        <div className={styles.water} />
+        <div className={styles.surfaceGlow} />
+        <Sunlight className={styles.sunlit} />
+        <Sharks list={sea} />
+        <div className={ocean.snow} />
+        <div className={ocean.murk} />
       </div>
       <div className={styles.stageContent}>{children}</div>
     </div>

@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
+import { Sunlight } from "@/components/ocean/Shark";
+import ocean from "@/components/ocean/ocean.module.css";
+
 import styles from "./hrsm.module.css";
 
 /** 各ゾーンの見出しがこの水深に来るように、スクロール位置を水深へ写像する */
@@ -23,13 +26,15 @@ function zoneName(depth: number) {
 
 type Particle = { x: number; y: number; r: number; s: number; p: number; k: number };
 
-/** 背景の泡・マリンスノー・発光体（canvas）と右端の水深ゲージ */
+/** 背景の光（水深で弱まる）・泡・マリンスノー・発光体（canvas）と右端の水深ゲージ */
 export default function DiveEffects() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const depthRef = useRef<HTMLElement>(null);
   const zoneRef = useRef<HTMLSpanElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+  const murkRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,6 +42,8 @@ export default function DiveEffects() {
     const zoneEl = zoneRef.current;
     const ruler = rulerRef.current;
     const mark = markRef.current;
+    const light = lightRef.current;
+    const murk = murkRef.current;
     const g = canvas?.getContext("2d");
     if (!canvas || !g || !depthEl || !zoneEl || !ruler || !mark) return;
 
@@ -45,19 +52,32 @@ export default function DiveEffects() {
     const INK = css.getPropertyValue("--ink").trim() || "#0b2a44";
     const FOAM = css.getPropertyValue("--foam").trim() || "#eef8f7";
     const LANTERN = css.getPropertyValue("--lantern").trim() || "#ffe6a3";
+    const FOAM_CLEAR = /^#[0-9a-f]{6}$/i.test(FOAM) ? `${FOAM}00` : "rgba(238, 248, 247, 0)";
 
     let anchors: Array<[number, number]> = [[0, 0]];
     let frac = 0;
     let W = 0;
     let H = 0;
 
-    const particles: Particle[] = Array.from({ length: 48 }, () => ({
+    const narrow = window.matchMedia("(max-width: 560px)").matches;
+
+    const particles: Particle[] = Array.from({ length: narrow ? 44 : 72 }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: 0.6 + Math.random() * 1.6,
       s: 0.2 + Math.random() * 0.6,
       p: Math.random() * Math.PI * 2,
       k: Math.random(),
+    }));
+
+    /** カメラのすぐ前を漂う、ピントの合っていない大きな粒 */
+    const bokeh: Particle[] = Array.from({ length: narrow ? 4 : 7 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 7 + Math.random() * 12,
+      s: 0.08 + Math.random() * 0.12,
+      p: Math.random() * Math.PI * 2,
+      k: 0.05 + Math.random() * 0.07,
     }));
 
     function measure() {
@@ -121,6 +141,23 @@ export default function DiveEffects() {
           g.fill();
         }
       }
+      for (const q of bokeh) {
+        if (step) {
+          q.y -= (q.s * step) / H;
+          q.x += (Math.sin(t * 0.25 + q.p) * 0.12 * step) / W;
+          if (q.y < -0.08) q.y = 1.08;
+        }
+        const px = q.x * W;
+        const py = q.y * H;
+        const glow = g.createRadialGradient(px, py, 0, px, py, q.r);
+        glow.addColorStop(0, FOAM);
+        glow.addColorStop(1, FOAM_CLEAR);
+        g.globalAlpha = q.k * (1 - frac * 0.6);
+        g.fillStyle = glow;
+        g.beginPath();
+        g.arc(px, py, q.r, 0, Math.PI * 2);
+        g.fill();
+      }
       g.globalAlpha = 1;
     }
 
@@ -133,6 +170,9 @@ export default function DiveEffects() {
       depthEl.textContent = d.toLocaleString("en-US");
       zoneEl.textContent = zoneName(d);
       mark.style.transform = `translateY(${frac * ruler.clientHeight}px)`;
+      // 光は 250m ほどで届かなくなり、深いほど周りが沈む
+      if (light) light.style.opacity = String(Math.max(0, 1 - d / 250) ** 1.4);
+      if (murk) murk.style.opacity = String(Math.min(1, d / 700) * 0.95);
       if (reduce) draw(0);
     }
 
@@ -188,6 +228,12 @@ export default function DiveEffects() {
 
   return (
     <>
+      <div aria-hidden="true" className={styles.light} ref={lightRef}>
+        <Sunlight />
+      </div>
+      <div aria-hidden="true" className={styles.murk} ref={murkRef}>
+        <div className={ocean.murk} />
+      </div>
       <canvas aria-hidden="true" className={styles.drift} ref={canvasRef} />
       <aside aria-hidden="true" className={styles.gauge}>
         <div className={styles.chip}>
