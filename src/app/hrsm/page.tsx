@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fragment } from "react";
 import { DM_Mono, Klee_One, Zen_Kaku_Gothic_New } from "next/font/google";
 
+import School from "@/components/ocean/School";
 import { Sharks, type Swimmer } from "@/components/ocean/Shark";
 
 import Beach from "./Beach";
@@ -159,14 +160,14 @@ const sea = {
   ],
   // 表層: ゆっくり通りすぎるジンベエザメと、口を大きく開けたウバザメ
   shallows: [
-    { kind: "basking", w: "min(76vw, 460px)", y: "4%", dur: 88, at: -18, color: "var(--ink)", alpha: 0.11, reverse: true, still: "56vw", wave: 0.8, slope: 3 },
-    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, color: "var(--ink)", alpha: 0.1, blur: 1, still: "38vw", wave: 1, slope: 2 },
+    { kind: "basking", w: "min(76vw, 460px)", y: "4%", dur: 88, at: -18, color: "var(--ink)", alpha: 0.11, reverse: true, still: "56vw", wave: 0.8, slope: 3, threat: 0.35 },
+    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, color: "var(--ink)", alpha: 0.1, blur: 1, still: "38vw", wave: 1, slope: 2, threat: 0.35 },
   ],
   // 中深層の手前: ホホジロとシャチ、遠くのオナガザメ
   o2: [
     { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, color: "var(--trench)", alpha: 0.4, reverse: true, blur: 1.5, still: "50vw", wideOnly: true, slope: -7 },
-    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, color: "var(--dusk)", alpha: 0.72 },
-    { kind: "orca", w: "min(52vw, 320px)", y: "60%", dur: 30, at: -21, color: "var(--dusk)", alpha: 0.7, reverse: true, still: "64vw" },
+    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, color: "var(--dusk)", alpha: 0.72, threat: 1 },
+    { kind: "orca", w: "min(52vw, 320px)", y: "60%", dur: 30, at: -21, color: "var(--dusk)", alpha: 0.7, reverse: true, still: "64vw", threat: 1 },
   ],
   // 中深層: 作品の後ろを横切るノコギリザメとホホジロ。ごくたまに巨大なメガロドン
   mid: [
@@ -239,8 +240,9 @@ export default function HrsmPage() {
         </div>
 
         <section className={`${styles.zone} ${styles.shallows}`} id="skills">
+          <School />
           <Sharks list={sea.shallows} />
-          <div className={styles.col}>
+          <div className={styles.col} data-col="">
             <Eyebrow depth="10" zone="表層" />
             <h2 className={styles.heading}>できること</h2>
             <dl className={styles.facts}>
@@ -255,6 +257,7 @@ export default function HrsmPage() {
         </section>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o2}`}>
+          <School narrow={25} wide={50} />
           <Sharks list={sea.o2} />
         </div>
 

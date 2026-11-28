@@ -28,6 +28,8 @@ export type Swimmer = {
   wideOnly?: boolean;
   /** まれにしか通らない（周期の4割で横切り、残りは画面の外） */
   rare?: boolean;
+  /** 小魚の群れがどれだけ怖がるか（0〜1）。ホホジロ 1.0、ジンベエ 0.35 など。省略すると 0.7 */
+  threat?: number;
   /** 上下にゆれる波の大きさ（vw）。省略すると1匹ごとに少しずつ違う値 */
   wave?: number;
   /** 横切るあいだに全体で上下する量（vw）。正なら画面の左ほど低い。省略すると1匹ごとに違う値 */
@@ -112,7 +114,7 @@ export function Shark({ s }: { s: Swimmer }) {
   );
 
   return (
-    <span aria-hidden="true" className={cls} style={style}>
+    <span aria-hidden="true" className={cls} data-swimmer="" data-threat={s.threat ?? 0.7} style={style}>
       <svg className={styles.fish} viewBox={`0 0 ${shape.w} ${shape.h}`}>
         <defs>
           <clipPath id={`${id}f`}>
