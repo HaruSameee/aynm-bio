@@ -17,6 +17,12 @@ function waterline() {
   return r ? Math.max(0, r.top + r.height * 0.56) : 0;
 }
 
+/** 浜辺の絵（砂の断面）の下端が、いま画面のどこにあるか。浜辺が画面の上に流れていれば 0 */
+function beachBottom() {
+  const r = document.querySelector<HTMLElement>("[data-waterline]")?.getBoundingClientRect();
+  return r ? Math.max(0, r.bottom) : 0;
+}
+
 /** 画面のまんなかが、水深200m（つくったもの）より深いところか */
 function inDeepWater() {
   const main = document.querySelector("[data-ocean] main");
@@ -32,15 +38,14 @@ function inDeepWater() {
 
 /**
   いまいる深さに合わせたメガロドン。浅い明るい水では濃い影、深い暗い水では淡い白い影。
-  水面より下の空きに体が収まるよう大きさを合わせる（水面0mのあたりでは水が狭いので小さめになる）。
+  浜辺の砂より下の水に体が収まるよう、大きさと高さを合わせる。top は砂の下端の画面上の位置。
 */
-function visitor(): Swimmer {
+function visitor(top: number): Swimmer {
   const vh = window.innerHeight;
-  const top = waterline();
   const room = vh - top;
   const w = Math.max(MIN_W, Math.min(MAX_W(), (room * 0.8) / RATIO));
   const h = w * RATIO;
-  // 収まるなら空きの少し上寄りに。収まらなければ画面の下に寄せる（水面より上は隠れる）
+  // 収まるなら空きの少し上寄りに。収まらなければ画面の下に寄せる
   const y = room >= h ? top + (room - h) * 0.45 : Math.max(top, vh - h * 0.95);
   const deep = inDeepWater();
   return {
@@ -60,8 +65,21 @@ function visitor(): Swimmer {
 }
 
 /**
+  水面0mのあたり（浜辺の砂が画面の下半分にある）で押したときは、砂の下端が画面の4割の高さに来るまで
+  少しだけ潜る。空と砂ばかりで海がほとんど見えず、メガロドンの通る水もないため。戻り先の砂の下端の位置を返す。
+*/
+function diveToWater(): number {
+  const vh = window.innerHeight;
+  const bottom = beachBottom();
+  if (bottom <= vh * 0.55) return bottom;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollBy({ top: bottom - vh * 0.4, behavior: reduce ? "auto" : "smooth" });
+  return vh * 0.4;
+}
+
+/**
   文字を消して海だけを眺めるボタン。画面の左下にずっといる。
-  押すたびに、メガロドンが必ず1匹、画面を横切りにやってくる。
+  押すたびに、メガロドンが必ず1匹、画面を横切りにやってくる。水面0mで押すと、海が見えるところまで少し潜る。
   もう一度押すか Esc で文字がもどる。リロードすると文字のある状態にもどる（保存はしない）。
 */
 export default function SeaViewToggle() {
@@ -107,7 +125,10 @@ export default function SeaViewToggle() {
   }, [arrival]);
 
   function flip() {
-    if (!viewing) setArrival((a) => ({ n: (a?.n ?? 0) + 1, s: visitor() }));
+    if (!viewing) {
+      const top = diveToWater();
+      setArrival((a) => ({ n: (a?.n ?? 0) + 1, s: visitor(top) }));
+    }
     setViewing(!viewing);
   }
 
