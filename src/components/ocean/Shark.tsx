@@ -24,6 +24,8 @@ export type Swimmer = {
   still?: string;
   /** 狭い画面では出さない */
   wideOnly?: boolean;
+  /** まれにしか通らない（周期の4割で横切り、残りは画面の外） */
+  rare?: boolean;
   /** 上下にゆれる波の大きさ（vw）。省略すると1匹ごとに少しずつ違う値 */
   wave?: number;
   /** 横切るあいだに全体で上下する量（vw）。正なら画面の左ほど低い。省略すると1匹ごとに違う値 */
@@ -67,6 +69,7 @@ export function Shark({ s }: { s: Swimmer }) {
     s.reverse ? styles.rev : "",
     s.blur ? styles.far : "",
     s.wideOnly ? styles.wideOnly : "",
+    s.rare ? styles.rare : "",
   ]
     .filter(Boolean)
     .join(" ");

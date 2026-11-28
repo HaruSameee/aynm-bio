@@ -4,10 +4,12 @@ import { DM_Mono, Klee_One, Zen_Kaku_Gothic_New } from "next/font/google";
 
 import { Sharks, type Swimmer } from "@/components/ocean/Shark";
 
+import Beach from "./Beach";
 import DiveEffects from "./DiveEffects";
 import AnonContacts from "./AnonContacts";
 import MailLink from "./MailLink";
 import styles from "./hrsm.module.css";
+import { SEA_BOOT } from "./sea";
 
 const hand = Klee_One({
   weight: "600",
@@ -120,7 +122,6 @@ const hobbies = [
   { label: "VRChat", value: "写真とアバター改変。ふだんは座ってのんびりしてる" },
   { label: "Beat Saber", value: "うどんセイバーも本家も。テック譜面もダンス譜面も" },
   { label: "ポケモンユナイト", value: "得意はインテレオン" },
-  { label: "歌", value: "カラオケとボイトレ。十八番は東京テディベア" },
   { label: "MMD", value: "中学のころから。IAとゆかりさんがうちにいる" },
 ];
 
@@ -158,17 +159,21 @@ const sea = {
     { kind: "hammerhead", w: "70px", y: "42%", dur: 34, at: -8.4, fill: mix("--ink", 16), reverse: true, still: "30vw", wave: 1, slope: -5 },
     { kind: "hammerhead", w: "62px", y: "64%", dur: 34, at: -10.2, fill: mix("--ink", 12), reverse: true, still: "8vw", wideOnly: true, wave: 1, slope: -5 },
   ],
-  // 表層: ゆっくり通りすぎるジンベエザメ
+  // 表層: ゆっくり通りすぎるジンベエザメと、口を大きく開けたウバザメ
   shallows: [
+    { kind: "basking", w: "min(76vw, 460px)", y: "4%", dur: 88, at: -18, fill: mix("--ink", 11), reverse: true, still: "56vw", wave: 0.8, slope: 3 },
     { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, fill: mix("--ink", 10), blur: 1, still: "38vw", wave: 1, slope: 2 },
   ],
-  // 中深層の手前: ホホジロと、遠くのオナガザメ
+  // 中深層の手前: ホホジロとシャチ、遠くのオナガザメ
   o2: [
     { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, fill: mix("--trench", 40), reverse: true, blur: 1.5, still: "50vw", wideOnly: true, slope: -7 },
-    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, fill: mix("--dusk", 62) },
+    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, fill: mix("--dusk", 72) },
+    { kind: "orca", w: "min(52vw, 320px)", y: "60%", dur: 30, at: -21, fill: mix("--dusk", 70), reverse: true, still: "64vw" },
   ],
-  // 中深層: 作品の後ろを横切るノコギリザメ
+  // 中深層: 作品の後ろを横切るノコギリザメとホホジロ。ごくたまに巨大なメガロドン
   mid: [
+    { kind: "megalodon", w: "min(150vw, 920px)", y: "22%", dur: 150, at: -24, fill: mix("--foam", 7), blur: 1.2, rare: true, still: "30vw", wave: 1.4, slope: 4 },
+    { kind: "white", w: "min(62vw, 360px)", y: "76%", dur: 44, at: -30, fill: mix("--foam", 9), reverse: true, still: "18vw" },
     { kind: "sawshark", w: "min(70vw, 380px)", y: "58%", dur: 70, at: -12, fill: mix("--foam", 6), reverse: true, still: "46vw", wideOnly: true },
   ],
   // 漸深層の手前: ミツクリザメと、光るカラスザメ
@@ -195,7 +200,13 @@ function Eyebrow({ depth, zone }: { depth: string; zone: string }) {
 
 export default function HrsmPage() {
   return (
-    <div className={`${styles.ocean} ${hand.variable} ${body.variable} ${mono.variable}`}>
+    <div
+      className={`${styles.ocean} ${hand.variable} ${body.variable} ${mono.variable}`}
+      data-ocean=""
+      suppressHydrationWarning
+    >
+      {/* 保存されている海の色を描画の前に反映する */}
+      <script dangerouslySetInnerHTML={{ __html: SEA_BOOT }} />
       <DiveEffects />
 
       <main>
@@ -222,6 +233,7 @@ export default function HrsmPage() {
               <p className={styles.hint}>スクロールで潜る</p>
             </div>
           </div>
+          <Beach />
         </header>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o1}`}>

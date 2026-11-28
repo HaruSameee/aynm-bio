@@ -6,6 +6,7 @@ import { Sunlight } from "@/components/ocean/Shark";
 import ocean from "@/components/ocean/ocean.module.css";
 
 import styles from "./hrsm.module.css";
+import { SEA_EVENT } from "./sea";
 
 /** 各ゾーンの見出しがこの水深に来るように、スクロール位置を水深へ写像する */
 const ZONE_DEPTHS: ReadonlyArray<readonly [id: string, depth: number]> = [
@@ -48,11 +49,20 @@ export default function DiveEffects() {
     if (!canvas || !g || !depthEl || !zoneEl || !ruler || !mark) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const css = getComputedStyle(canvas);
-    const INK = css.getPropertyValue("--ink").trim() || "#0b2a44";
-    const FOAM = css.getPropertyValue("--foam").trim() || "#eef8f7";
-    const LANTERN = css.getPropertyValue("--lantern").trim() || "#ffe6a3";
-    const FOAM_CLEAR = /^#[0-9a-f]{6}$/i.test(FOAM) ? `${FOAM}00` : "rgba(238, 248, 247, 0)";
+    let INK = "#0b2a44";
+    let FOAM = "#eef8f7";
+    let LANTERN = "#ffe6a3";
+    let FOAM_CLEAR = "rgba(238, 248, 247, 0)";
+    /** 海の色はトークンから読む。赤い海に切り替わったら読み直す */
+    function readColors() {
+      if (!canvas) return;
+      const css = getComputedStyle(canvas);
+      INK = css.getPropertyValue("--ink").trim() || "#0b2a44";
+      FOAM = css.getPropertyValue("--foam").trim() || "#eef8f7";
+      LANTERN = css.getPropertyValue("--lantern").trim() || "#ffe6a3";
+      FOAM_CLEAR = /^#[0-9a-f]{6}$/i.test(FOAM) ? `${FOAM}00` : "rgba(238, 248, 247, 0)";
+    }
+    readColors();
 
     let anchors: Array<[number, number]> = [[0, 0]];
     let frac = 0;
@@ -202,6 +212,18 @@ export default function DiveEffects() {
     }
 
     let alive = true;
+    // 色は1秒ほどかけて移るので、終わったころにもう一度読む
+    let seaTimer = 0;
+    const onSea = () => {
+      readColors();
+      if (reduce) draw(0);
+      window.clearTimeout(seaTimer);
+      seaTimer = window.setTimeout(() => {
+        readColors();
+        if (reduce) draw(0);
+      }, 1400);
+    };
+    window.addEventListener(SEA_EVENT, onSea);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", relayout);
     document.fonts?.ready.then(() => {
@@ -223,6 +245,8 @@ export default function DiveEffects() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", relayout);
+      window.removeEventListener(SEA_EVENT, onSea);
+      window.clearTimeout(seaTimer);
     };
   }, []);
 

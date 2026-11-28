@@ -4,8 +4,27 @@
   右端の水深ゲージは DiveEffects.tsx が更新する。
 */
 
+/*
+  海の色トークン。赤い海への切り替えで色が溶けるように移るよう、型を登録しておく。
+  （登録していない custom property は transition できない）
+*/
+@property --sky { syntax: "<color>"; inherits: true; initial-value: #f6fbf9; }
+@property --sky-2 { syntax: "<color>"; inherits: true; initial-value: #def0f2; }
+@property --shoal { syntax: "<color>"; inherits: true; initial-value: #cdeeea; }
+@property --lagoon { syntax: "<color>"; inherits: true; initial-value: #7ccad2; }
+@property --reef { syntax: "<color>"; inherits: true; initial-value: #4fa9c0; }
+@property --current { syntax: "<color>"; inherits: true; initial-value: #1f6e97; }
+@property --trench { syntax: "<color>"; inherits: true; initial-value: #0d355a; }
+@property --dusk { syntax: "<color>"; inherits: true; initial-value: #081c36; }
+@property --abyss { syntax: "<color>"; inherits: true; initial-value: #040a16; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #0b2a44; }
+@property --foam { syntax: "<color>"; inherits: true; initial-value: #eef8f7; }
+@property --sand { syntax: "<color>"; inherits: true; initial-value: #efe1c4; }
+@property --sand-deep { syntax: "<color>"; inherits: true; initial-value: #d9c39b; }
+
 .ocean {
   --sky: #f6fbf9;
+  --sky-2: #def0f2;
   --shoal: #cdeeea;
   --lagoon: #7ccad2;
   --reef: #4fa9c0;
@@ -17,6 +36,8 @@
   --foam: #eef8f7;
   --lantern: #ffe6a3;
   --light: #ffffff;
+  --sand: #efe1c4;
+  --sand-deep: #d9c39b;
 
   --display: var(--font-hand), "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
   --body: var(--font-body), "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
@@ -36,6 +57,30 @@
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  transition:
+    --sky 1.2s ease, --sky-2 1.2s ease, --shoal 1.2s ease, --lagoon 1.2s ease, --reef 1.2s ease,
+    --current 1.2s ease, --trench 1.2s ease, --dusk 1.2s ease, --abyss 1.2s ease, --ink 1.2s ease,
+    --foam 1.2s ease, --sand 1.2s ease, --sand-deep 1.2s ease;
+}
+
+/*
+  セカンドインパクトのあとの赤い海。ゴルゴダオブジェクトの横のボタンで切り替わる。
+  文字の濃さは青い海と同じくらいになるように選んでいる（--ink は --lagoon の上で約6.5:1、--reef の上で約5.2:1）。
+*/
+.ocean[data-sea="red"] {
+  --sky: #f1e4df;
+  --sky-2: #e7cfc8;
+  --shoal: #eab3ab;
+  --lagoon: #e48a86;
+  --reef: #d06a6e;
+  --current: #8e2033;
+  --trench: #4a0d18;
+  --dusk: #2a0710;
+  --abyss: #12030a;
+  --ink: #2a0b12;
+  --foam: #f8ecea;
+  --sand: #ece4df;
+  --sand-deep: #d8c9c2;
 }
 
 /* オーバースクロール時に上は空、下は深海が見えるように */
@@ -45,6 +90,14 @@
 
 :global(body):has(.ocean) {
   background: #040a16;
+}
+
+:global(html):has(.ocean[data-sea="red"]) {
+  background: linear-gradient(#f1e4df 0 50%, #12030a 50% 100%);
+}
+
+:global(body):has(.ocean[data-sea="red"]) {
+  background: #12030a;
 }
 
 /* ---------- water column ---------- */
@@ -71,8 +124,9 @@
   padding-block: 9svh 11svh;
 }
 
+/* 水深0mは水の上。空の下に浜辺がある */
 .surface {
-  background: linear-gradient(var(--sky), var(--shoal));
+  background: linear-gradient(var(--sky), var(--sky-2));
 }
 
 .o1 {
@@ -129,8 +183,8 @@
 }
 
 .surface .col {
-  padding-block: 72px 8svh;
-  min-height: min(74svh, 600px);
+  padding-block: 72px 3svh;
+  min-height: min(60svh, 500px);
   display: grid;
   align-content: end;
 }
@@ -631,4 +685,135 @@
 
 .anon + .anonTitle {
   margin-top: 2.4em;
+}
+
+/* ---------- 水深0mの浜辺とゴルゴダオブジェクト ---------- */
+
+.beach {
+  position: relative;
+  z-index: 2;
+  height: clamp(170px, 26svh, 240px);
+}
+
+.shore {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shoreNarrow {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .shoreWide {
+    display: none;
+  }
+
+  .shoreNarrow {
+    display: block;
+  }
+}
+
+/* 波が1周期ぶん横へ流れて、波打ち際で砂に寄せては返す */
+.swell {
+  animation: swell 7s linear infinite;
+}
+
+@keyframes swell {
+  to {
+    transform: translateX(100px);
+  }
+}
+
+.foamLine {
+  stroke: color-mix(in srgb, var(--light) 85%, transparent);
+  stroke-width: 1.5;
+}
+
+/* 砂の台地に立つ。台地の高さは浜辺の高さの約37% */
+.object {
+  position: absolute;
+  right: calc(var(--gauge) + 7%);
+  bottom: calc(63% - 6px);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.golgotha {
+  display: block;
+  height: clamp(130px, 30vw, 300px);
+  aspect-ratio: 1 / 3;
+  transform: rotate(-3deg);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(10px 4px 6px color-mix(in srgb, var(--ink) 22%, transparent));
+}
+
+.golgothaBody {
+  fill: #0c0c10;
+}
+
+.golgothaEdge {
+  fill: #2c2c36;
+}
+
+.glyphs {
+  fill: rgba(255, 255, 255, 0.86);
+}
+
+.golgothaMound {
+  fill: var(--sand);
+}
+
+.seaToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  padding: 0.5em 1em;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--light) 70%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.seaToggle:hover {
+  background: color-mix(in srgb, var(--light) 92%, transparent);
+}
+
+.seaToggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* これから変わる先の色の印 */
+.seaDot {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #c8283c;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.seaToggle[aria-pressed="true"] .seaDot {
+  background: #2f86b4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean {
+    transition: none;
+  }
+
+  .swell {
+    animation: none;
+  }
 }
