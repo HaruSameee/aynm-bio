@@ -4,8 +4,27 @@
   右端の水深ゲージは DiveEffects.tsx が更新する。
 */
 
+/*
+  海の色トークン。赤い海への切り替えで色が溶けるように移るよう、型を登録しておく。
+  （登録していない custom property は transition できない）
+*/
+@property --sky { syntax: "<color>"; inherits: true; initial-value: #f6fbf9; }
+@property --sky-2 { syntax: "<color>"; inherits: true; initial-value: #def0f2; }
+@property --shoal { syntax: "<color>"; inherits: true; initial-value: #cdeeea; }
+@property --lagoon { syntax: "<color>"; inherits: true; initial-value: #7ccad2; }
+@property --reef { syntax: "<color>"; inherits: true; initial-value: #4fa9c0; }
+@property --current { syntax: "<color>"; inherits: true; initial-value: #1f6e97; }
+@property --trench { syntax: "<color>"; inherits: true; initial-value: #0d355a; }
+@property --dusk { syntax: "<color>"; inherits: true; initial-value: #081c36; }
+@property --abyss { syntax: "<color>"; inherits: true; initial-value: #040a16; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #0b2a44; }
+@property --foam { syntax: "<color>"; inherits: true; initial-value: #eef8f7; }
+@property --sand { syntax: "<color>"; inherits: true; initial-value: #efe1c4; }
+@property --sand-deep { syntax: "<color>"; inherits: true; initial-value: #d9c39b; }
+
 .ocean {
   --sky: #f6fbf9;
+  --sky-2: #def0f2;
   --shoal: #cdeeea;
   --lagoon: #7ccad2;
   --reef: #4fa9c0;
@@ -17,6 +36,8 @@
   --foam: #eef8f7;
   --lantern: #ffe6a3;
   --light: #ffffff;
+  --sand: #efe1c4;
+  --sand-deep: #d9c39b;
 
   --display: var(--font-hand), "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
   --body: var(--font-body), "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
@@ -36,6 +57,91 @@
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  transition:
+    --sky 1.2s ease, --sky-2 1.2s ease, --shoal 1.2s ease, --lagoon 1.2s ease, --reef 1.2s ease,
+    --current 1.2s ease, --trench 1.2s ease, --dusk 1.2s ease, --abyss 1.2s ease, --ink 1.2s ease,
+    --foam 1.2s ease, --sand 1.2s ease, --sand-deep 1.2s ease;
+}
+
+/*
+  セカンドインパクトのあとの赤い海。浜辺の槍の横のボタンで切り替わる。
+  文字の濃さは青い海と同じくらいになるように選んでいる（--ink は --lagoon の上で約6.5:1、--reef の上で約5.2:1）。
+*/
+.ocean[data-sea="red"] {
+  /* 赤い海の空は夜。水平線の近くだけ海の赤が映る */
+  --sky: #0a0c1c;
+  --sky-2: #2b1528;
+  /* 水深10mあたりから深い赤。そこから先は黒に近づいていく */
+  --shoal: #b5404a;
+  --lagoon: #8f2535;
+  --reef: #721a2b;
+  --current: #561124;
+  --trench: #380a15;
+  --dusk: #22060f;
+  --abyss: #12030a;
+  --ink: #2a0b12;
+  --foam: #f8ecea;
+  --sand: #8f8287;
+  --sand-deep: #65555c;
+}
+
+/* 夜空の下の水深0mは、文字を明るく、ボタンは夜に溶ける色に */
+.surface {
+  /* .ocean の color は .ocean で計算済みの色を継ぐので、ここで --ink を引き直す */
+  color: var(--ink);
+  transition: --ink 1.2s ease, --foam 1.2s ease;
+}
+
+.ocean[data-sea="red"] .surface {
+  --ink: #f1e6e8;
+  --foam: #1a0b14;
+}
+
+.ocean[data-sea="red"] .surface .cta a,
+.ocean[data-sea="red"] .seaToggle {
+  background: color-mix(in srgb, #ffffff 8%, transparent);
+}
+
+.ocean[data-sea="red"] .surface .cta a:first-child {
+  background: var(--ink);
+}
+
+.ocean[data-sea="red"] .surface .cta a:hover,
+.ocean[data-sea="red"] .seaToggle:hover {
+  background: color-mix(in srgb, #ffffff 18%, transparent);
+}
+
+.ocean[data-sea="red"] .surface .cta a:first-child:hover {
+  background: #ffffff;
+}
+
+/* 夜空の星。赤い海に切り替えたときだけ見える */
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 30% 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  background:
+    radial-gradient(circle at 8% 14%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 17% 42%, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 26% 8%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 44% 18%, #fff 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 52% 52%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 61% 10%, rgba(255, 255, 255, 0.8) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 68% 36%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 76% 6%, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 83% 24%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 91% 46%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 4% 60%, rgba(255, 255, 255, 0.5) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 38% 64%, rgba(255, 255, 255, 0.45) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 72% 58%, rgba(255, 255, 255, 0.5) 0 0.8px, transparent 1.4px);
+}
+
+.ocean[data-sea="red"] .surface::before {
+  opacity: 1;
 }
 
 /* オーバースクロール時に上は空、下は深海が見えるように */
@@ -45,6 +151,14 @@
 
 :global(body):has(.ocean) {
   background: #040a16;
+}
+
+:global(html):has(.ocean[data-sea="red"]) {
+  background: linear-gradient(#0a0c1c 0 50%, #12030a 50% 100%);
+}
+
+:global(body):has(.ocean[data-sea="red"]) {
+  background: #12030a;
 }
 
 /* ---------- water column ---------- */
@@ -71,8 +185,9 @@
   padding-block: 9svh 11svh;
 }
 
+/* 水深0mは水の上。空の下に浜辺がある */
 .surface {
-  background: linear-gradient(var(--sky), var(--shoal));
+  background: linear-gradient(var(--sky), var(--sky-2));
 }
 
 .o1 {
@@ -82,6 +197,13 @@
 
 .shallows {
   background: linear-gradient(var(--lagoon), var(--reef));
+  color: var(--ink);
+  transition: --ink 1.2s ease;
+}
+
+/* 赤い海の浅瀬は暗い赤なので、文字を明るくする（--lagoon の上で約6.9:1） */
+.ocean[data-sea="red"] .shallows {
+  --ink: #f3e4e6;
 }
 
 .o2 {
@@ -128,9 +250,19 @@
   opacity: 0;
 }
 
+/*
+  赤い海の空は夜なので、水の模様と泡は水面より下だけに出す。
+  --waterline（画面上の水面の高さ）は DiveEffects がスクロールに合わせて入れる。
+*/
+.ocean[data-sea="red"] .light,
+.ocean[data-sea="red"] .drift {
+  -webkit-mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 28px));
+  mask-image: linear-gradient(transparent var(--waterline, 0px), #000 calc(var(--waterline, 0px) + 28px));
+}
+
 .surface .col {
-  padding-block: 72px 8svh;
-  min-height: min(74svh, 600px);
+  padding-block: 72px 3svh;
+  min-height: min(60svh, 500px);
   display: grid;
   align-content: end;
 }
@@ -631,4 +763,150 @@
 
 .anon + .anonTitle {
   margin-top: 2.4em;
+}
+
+/* ---------- 水深0mの浜辺とロンギヌスの槍 ---------- */
+
+.beach {
+  position: relative;
+  z-index: 2;
+  height: clamp(170px, 26svh, 240px);
+  /* 高さが端数になると下の海との間に1pxの隙間が出るので、1pxだけ重ねる */
+  margin-bottom: -1px;
+}
+
+.shore {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shoreNarrow {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .shoreWide {
+    display: none;
+  }
+
+  .shoreNarrow {
+    display: block;
+  }
+}
+
+/* 波が1周期ぶん横へ流れて、波打ち際で砂に寄せては返す */
+.swell {
+  animation: swell 7s linear infinite;
+}
+
+@keyframes swell {
+  to {
+    transform: translateX(100px);
+  }
+}
+
+.foamLine {
+  stroke: color-mix(in srgb, var(--light) 85%, transparent);
+  stroke-width: 1.5;
+}
+
+/* 砂の台地に槍と切り替えボタン。台地の高さは浜辺の高さの約37% */
+.object {
+  position: absolute;
+  right: calc(var(--gauge) + 7%);
+  bottom: calc(63% - 6px);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.lance {
+  display: block;
+  height: clamp(170px, 38vw, 360px);
+  aspect-ratio: 40 / 300;
+  transform: rotate(-7deg);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(10px 4px 6px rgba(0, 0, 0, 0.22));
+}
+
+.lanceBack,
+.lanceFront {
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ねじれの奥に回った筋は暗く、手前の筋は明るい赤 */
+.lanceBack {
+  stroke: #5e0c15;
+}
+
+.lanceFront {
+  stroke: #b3222c;
+}
+
+.lanceTip {
+  fill: #b3222c;
+}
+
+.lanceMound {
+  fill: var(--sand);
+}
+
+.seaToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  padding: 0.5em 1em;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--light) 70%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.seaToggle:hover {
+  background: color-mix(in srgb, var(--light) 92%, transparent);
+}
+
+.seaToggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* これから変わる先の色の印 */
+.seaDot {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #c8283c;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.seaToggle[aria-pressed="true"] .seaDot {
+  background: #2f86b4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean {
+    transition: none;
+  }
+
+  .swell {
+    animation: none;
+  }
+
+  .surface,
+  .surface::before {
+    transition: none;
+  }
 }

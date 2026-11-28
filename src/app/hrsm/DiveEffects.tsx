@@ -6,6 +6,7 @@ import { Sunlight } from "@/components/ocean/Shark";
 import ocean from "@/components/ocean/ocean.module.css";
 
 import styles from "./hrsm.module.css";
+import { SEA_EVENT } from "./sea";
 
 /** 各ゾーンの見出しがこの水深に来るように、スクロール位置を水深へ写像する */
 const ZONE_DEPTHS: ReadonlyArray<readonly [id: string, depth: number]> = [
@@ -48,11 +49,25 @@ export default function DiveEffects() {
     if (!canvas || !g || !depthEl || !zoneEl || !ruler || !mark) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const css = getComputedStyle(canvas);
-    const INK = css.getPropertyValue("--ink").trim() || "#0b2a44";
-    const FOAM = css.getPropertyValue("--foam").trim() || "#eef8f7";
-    const LANTERN = css.getPropertyValue("--lantern").trim() || "#ffe6a3";
-    const FOAM_CLEAR = /^#[0-9a-f]{6}$/i.test(FOAM) ? `${FOAM}00` : "rgba(238, 248, 247, 0)";
+    let INK = "#0b2a44";
+    let FOAM = "#eef8f7";
+    let LANTERN = "#ffe6a3";
+    let FOAM_CLEAR = "rgba(238, 248, 247, 0)";
+    /** 赤い海には生き物がいない。1 で青い海、0 で赤い海。泡・マリンスノー・発光体はこれに合わせて薄れる */
+    let lifeTarget = 1;
+    let life = 1;
+    /** 海の色はトークンから読む。赤い海に切り替わったら読み直す */
+    function readColors() {
+      if (!canvas) return;
+      const css = getComputedStyle(canvas);
+      INK = css.getPropertyValue("--ink").trim() || "#0b2a44";
+      FOAM = css.getPropertyValue("--foam").trim() || "#eef8f7";
+      LANTERN = css.getPropertyValue("--lantern").trim() || "#ffe6a3";
+      FOAM_CLEAR = /^#[0-9a-f]{6}$/i.test(FOAM) ? `${FOAM}00` : "rgba(238, 248, 247, 0)";
+      lifeTarget = canvas.closest("[data-sea='red']") ? 0 : 1;
+      if (reduce) life = lifeTarget;
+    }
+    readColors();
 
     let anchors: Array<[number, number]> = [[0, 0]];
     let frac = 0;
@@ -106,6 +121,8 @@ export default function DiveEffects() {
       if (!g) return;
       g.clearRect(0, 0, W, H);
       const t = performance.now() / 1000;
+      // 2秒ほどかけて生き物が消える・戻る
+      if (step) life += Math.sign(lifeTarget - life) * Math.min(Math.abs(lifeTarget - life), step / 140);
       for (const q of particles) {
         const bubble = q.k > frac * 1.15;
         if (step) {
@@ -116,19 +133,21 @@ export default function DiveEffects() {
         }
         const px = q.x * W;
         const py = q.y * H;
+        if (life <= 0) continue;
         g.beginPath();
         if (bubble) {
+          // 赤い海では白い粒がマリンスノーに見えるので、泡も一緒に消す
           g.arc(px, py, q.r * 2.1, 0, Math.PI * 2);
-          g.globalAlpha = 0.5;
+          g.globalAlpha = 0.5 * life;
           g.fillStyle = FOAM;
           g.fill();
-          g.globalAlpha = 0.2;
+          g.globalAlpha = 0.2 * life;
           g.strokeStyle = INK;
           g.lineWidth = 1;
           g.stroke();
         } else if (q.k < 0.14) {
           g.arc(px, py, q.r * 1.1, 0, Math.PI * 2);
-          g.globalAlpha = 0.55 + 0.35 * Math.sin(t * 1.3 + q.p);
+          g.globalAlpha = (0.55 + 0.35 * Math.sin(t * 1.3 + q.p)) * life;
           g.fillStyle = LANTERN;
           g.shadowColor = LANTERN;
           g.shadowBlur = 10;
@@ -136,7 +155,7 @@ export default function DiveEffects() {
           g.shadowBlur = 0;
         } else {
           g.arc(px, py, q.r * 0.8, 0, Math.PI * 2);
-          g.globalAlpha = 0.32;
+          g.globalAlpha = 0.32 * life;
           g.fillStyle = FOAM;
           g.fill();
         }
@@ -152,6 +171,7 @@ export default function DiveEffects() {
         const glow = g.createRadialGradient(px, py, 0, px, py, q.r);
         glow.addColorStop(0, FOAM);
         glow.addColorStop(1, FOAM_CLEAR);
+        // 光のにじみは生き物ではないので、赤い海でも残す
         g.globalAlpha = q.k * (1 - frac * 0.6);
         g.fillStyle = glow;
         g.beginPath();
@@ -171,7 +191,15 @@ export default function DiveEffects() {
       zoneEl.textContent = zoneName(d);
       mark.style.transform = `translateY(${frac * ruler.clientHeight}px)`;
       // 光は 250m ほどで届かなくなり、深いほど周りが沈む
-      if (light) light.style.opacity = String(Math.max(0, 1 - d / 250) ** 1.4);
+      if (light) {
+        light.style.opacity = String(Math.max(0, 1 - d / 250) ** 1.4);
+        // 浜辺の絵では、高さの 56% のところが水面（Beach.tsx の SWELL と同じ y=112/200）
+        const beach = document.querySelector<HTMLElement>("[data-waterline]");
+        const r = beach?.getBoundingClientRect();
+        const line = r ? Math.max(0, r.top + r.height * 0.56) : 0;
+        light.style.setProperty("--waterline", `${Math.round(line)}px`);
+        canvas?.style.setProperty("--waterline", `${Math.round(line)}px`);
+      }
       if (murk) murk.style.opacity = String(Math.min(1, d / 700) * 0.95);
       if (reduce) draw(0);
     }
@@ -202,6 +230,18 @@ export default function DiveEffects() {
     }
 
     let alive = true;
+    // 色は1秒ほどかけて移るので、終わったころにもう一度読む
+    let seaTimer = 0;
+    const onSea = () => {
+      readColors();
+      if (reduce) draw(0);
+      window.clearTimeout(seaTimer);
+      seaTimer = window.setTimeout(() => {
+        readColors();
+        if (reduce) draw(0);
+      }, 1400);
+    };
+    window.addEventListener(SEA_EVENT, onSea);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", relayout);
     document.fonts?.ready.then(() => {
@@ -223,6 +263,8 @@ export default function DiveEffects() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", relayout);
+      window.removeEventListener(SEA_EVENT, onSea);
+      window.clearTimeout(seaTimer);
     };
   }, []);
 

@@ -2,12 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Fragment } from "react";
 import { DM_Mono, Klee_One, Zen_Kaku_Gothic_New } from "next/font/google";
 
+import School from "@/components/ocean/School";
 import { Sharks, type Swimmer } from "@/components/ocean/Shark";
 
+import Beach from "./Beach";
 import DiveEffects from "./DiveEffects";
 import AnonContacts from "./AnonContacts";
 import MailLink from "./MailLink";
 import styles from "./hrsm.module.css";
+import { SEA_BOOT } from "./sea";
 
 const hand = Klee_One({
   weight: "600",
@@ -120,7 +123,6 @@ const hobbies = [
   { label: "VRChat", value: "写真とアバター改変。ふだんは座ってのんびりしてる" },
   { label: "Beat Saber", value: "うどんセイバーも本家も。テック譜面もダンス譜面も" },
   { label: "ポケモンユナイト", value: "得意はインテレオン" },
-  { label: "歌", value: "カラオケとボイトレ。十八番は東京テディベア" },
   { label: "MMD", value: "中学のころから。IAとゆかりさんがうちにいる" },
 ];
 
@@ -145,8 +147,6 @@ function LinkRow({ row }: { row: Row }) {
   );
 }
 
-const mix = (color: string, pct: number) => `color-mix(in srgb, var(${color}) ${pct}%, transparent)`;
-
 /**
   深さごとに泳いでいるサメ。浅いほど影は濃く、深いほど水に溶けて淡くなる。
   深海のカラスザメは体がほぼ見えず、腹の発光だけが見える。
@@ -154,33 +154,37 @@ const mix = (color: string, pct: number) => `color-mix(in srgb, var(${color}) ${
 const sea = {
   // 表層の手前: シュモクザメの小さな群れ（群れなので上下の動きはそろえる）
   o1: [
-    { kind: "hammerhead", w: "84px", y: "16%", dur: 34, at: -6, fill: mix("--ink", 20), reverse: true, still: "14vw", wave: 1, slope: -5 },
-    { kind: "hammerhead", w: "70px", y: "42%", dur: 34, at: -8.4, fill: mix("--ink", 16), reverse: true, still: "30vw", wave: 1, slope: -5 },
-    { kind: "hammerhead", w: "62px", y: "64%", dur: 34, at: -10.2, fill: mix("--ink", 12), reverse: true, still: "8vw", wideOnly: true, wave: 1, slope: -5 },
+    { kind: "hammerhead", w: "84px", y: "16%", dur: 34, at: -6, color: "var(--ink)", alpha: 0.2, reverse: true, still: "14vw", wave: 1, slope: -5 },
+    { kind: "hammerhead", w: "70px", y: "42%", dur: 34, at: -8.4, color: "var(--ink)", alpha: 0.16, reverse: true, still: "30vw", wave: 1, slope: -5 },
+    { kind: "hammerhead", w: "62px", y: "64%", dur: 34, at: -10.2, color: "var(--ink)", alpha: 0.12, reverse: true, still: "8vw", wideOnly: true, wave: 1, slope: -5 },
   ],
-  // 表層: ゆっくり通りすぎるジンベエザメ
+  // 表層: ゆっくり通りすぎるジンベエザメと、口を大きく開けたウバザメ
   shallows: [
-    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, fill: mix("--ink", 10), blur: 1, still: "38vw", wave: 1, slope: 2 },
+    { kind: "basking", w: "min(76vw, 460px)", y: "4%", dur: 88, at: -18, color: "var(--ink)", alpha: 0.11, reverse: true, still: "56vw", wave: 0.8, slope: 3, threat: 0.35 },
+    { kind: "whale", w: "min(92vw, 620px)", y: "34%", dur: 96, at: -40, color: "var(--ink)", alpha: 0.1, blur: 1, still: "38vw", wave: 1, slope: 2, threat: 0.35 },
   ],
-  // 中深層の手前: ホホジロと、遠くのオナガザメ
+  // 中深層の手前: ホホジロとシャチ、遠くのオナガザメ
   o2: [
-    { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, fill: mix("--trench", 40), reverse: true, blur: 1.5, still: "50vw", wideOnly: true, slope: -7 },
-    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, fill: mix("--dusk", 62) },
+    { kind: "thresher", w: "min(46vw, 300px)", y: "66%", dur: 52, at: -30, color: "var(--trench)", alpha: 0.4, reverse: true, blur: 1.5, still: "50vw", wideOnly: true, slope: -7 },
+    { kind: "white", w: "min(74vw, 440px)", y: "20%", dur: 38, at: -15, color: "var(--dusk)", alpha: 0.72, threat: 1 },
+    { kind: "orca", w: "min(52vw, 320px)", y: "60%", dur: 30, at: -21, color: "var(--dusk)", alpha: 0.7, reverse: true, still: "64vw", threat: 1 },
   ],
-  // 中深層: 作品の後ろを横切るノコギリザメ
+  // 中深層: 作品の後ろを横切るノコギリザメとホホジロ。ごくたまに巨大なメガロドン
   mid: [
-    { kind: "sawshark", w: "min(70vw, 380px)", y: "58%", dur: 70, at: -12, fill: mix("--foam", 6), reverse: true, still: "46vw", wideOnly: true },
+    { kind: "megalodon", w: "min(150vw, 920px)", y: "22%", dur: 150, at: -24, color: "var(--foam)", alpha: 0.07, blur: 1.2, rare: true, still: "30vw", wave: 1.4, slope: 4 },
+    { kind: "white", w: "min(62vw, 360px)", y: "76%", dur: 44, at: -30, color: "var(--foam)", alpha: 0.09, reverse: true, still: "18vw" },
+    { kind: "sawshark", w: "min(70vw, 380px)", y: "58%", dur: 70, at: -12, color: "var(--foam)", alpha: 0.06, reverse: true, still: "46vw", wideOnly: true },
   ],
   // 漸深層の手前: ミツクリザメと、光るカラスザメ
   o3: [
-    { kind: "goblin", w: "min(92vw, 560px)", y: "18%", dur: 66, at: -27, fill: mix("--foam", 8), slope: -5 },
-    { kind: "lantern", w: "104px", y: "70%", dur: 44, at: -9, fill: mix("--foam", 5), reverse: true, still: "60vw" },
+    { kind: "goblin", w: "min(92vw, 560px)", y: "18%", dur: 66, at: -27, color: "var(--foam)", alpha: 0.08, slope: -5 },
+    { kind: "lantern", w: "104px", y: "70%", dur: 44, at: -9, color: "var(--foam)", alpha: 0.05, reverse: true, still: "60vw" },
   ],
   // 漸深層: ラブカ、ゆっくりのニシオンデンザメ、もう1匹のカラスザメ
   deep: [
-    { kind: "frilled", w: "min(88vw, 540px)", y: "22%", dur: 60, at: -24, fill: mix("--foam", 13), still: "20vw" },
-    { kind: "greenland", w: "min(84vw, 500px)", y: "54%", dur: 118, at: -70, fill: mix("--foam", 9), reverse: true, still: "50vw" },
-    { kind: "lantern", w: "78px", y: "78%", dur: 40, at: -22, fill: mix("--foam", 5), still: "70vw", wideOnly: true },
+    { kind: "frilled", w: "min(88vw, 540px)", y: "22%", dur: 60, at: -24, color: "var(--foam)", alpha: 0.13, still: "20vw" },
+    { kind: "greenland", w: "min(84vw, 500px)", y: "54%", dur: 118, at: -70, color: "var(--foam)", alpha: 0.09, reverse: true, still: "50vw" },
+    { kind: "lantern", w: "78px", y: "78%", dur: 40, at: -22, color: "var(--foam)", alpha: 0.05, still: "70vw", wideOnly: true },
   ],
 } satisfies Record<string, ReadonlyArray<Swimmer>>;
 
@@ -195,7 +199,13 @@ function Eyebrow({ depth, zone }: { depth: string; zone: string }) {
 
 export default function HrsmPage() {
   return (
-    <div className={`${styles.ocean} ${hand.variable} ${body.variable} ${mono.variable}`}>
+    <div
+      className={`${styles.ocean} ${hand.variable} ${body.variable} ${mono.variable}`}
+      data-ocean=""
+      suppressHydrationWarning
+    >
+      {/* 保存されている海の色を描画の前に反映する */}
+      <script dangerouslySetInnerHTML={{ __html: SEA_BOOT }} />
       <DiveEffects />
 
       <main>
@@ -222,6 +232,7 @@ export default function HrsmPage() {
               <p className={styles.hint}>スクロールで潜る</p>
             </div>
           </div>
+          <Beach />
         </header>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o1}`}>
@@ -229,8 +240,9 @@ export default function HrsmPage() {
         </div>
 
         <section className={`${styles.zone} ${styles.shallows}`} id="skills">
+          <School />
           <Sharks list={sea.shallows} />
-          <div className={styles.col}>
+          <div className={styles.col} data-col="">
             <Eyebrow depth="10" zone="表層" />
             <h2 className={styles.heading}>できること</h2>
             <dl className={styles.facts}>
@@ -245,6 +257,7 @@ export default function HrsmPage() {
         </section>
 
         <div aria-hidden="true" className={`${styles.open} ${styles.o2}`}>
+          <School narrow={25} wide={50} />
           <Sharks list={sea.o2} />
         </div>
 

@@ -22,6 +22,10 @@
   animation-direction: reverse;
 }
 
+.rare {
+  animation-name: swimRare;
+}
+
 .fish {
   --flip: 1;
   display: block;
@@ -34,6 +38,180 @@
 
 .rev .fish {
   --flip: -1;
+}
+
+/*
+  尾を振る。体は「前」「胴の後ろ」「尾」の入れ子の <g>。後ろほど大きく、少し遅れて動く。
+  関節で曲げるのは rotate ではなく skewY と scaleX にしている。どちらも関節の縦の線（x = 関節）を
+  動かさないので、切れ目の重なりを薄くしても体と尾がずれて途切れることがない。
+  回す中心で迷わないよう transform-origin は 0 0 に固定し、関節の x への平行移動ではさむ。
+  （SVG の中では px が viewBox の単位になる）
+*/
+.front,
+.rear,
+.tail,
+.squash {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/*
+  横から見たサメ（side）は尾を左右（画面の奥と手前）に振る。
+  奥や手前を向くほど少し縮んで見えるが、縮みが強いと伸び縮みに見えるので控えめにし、
+  振っている感じは尾の小さな傾きで出す。尾がいちばん振れたとき（傾きの端）に、いちばん縮む。
+*/
+.side .rear {
+  animation-name: squashRear;
+  animation-duration: var(--beat-quarter);
+  animation-delay: var(--beat-at);
+}
+
+.side .tail {
+  animation-name: tiltTail;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at-tail);
+}
+
+.side .squash {
+  animation-name: squashTail;
+  animation-duration: var(--beat-quarter);
+  animation-delay: var(--beat-at-tail);
+}
+
+@keyframes squashRear {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), 0) scaleX(0.97) translate(calc(var(--mid-x) * -1px), 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes squashTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), 0) scaleX(0.86) translate(calc(var(--tail-x) * -1px), 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes tiltTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(-5deg) translate(calc(var(--tail-x) * -1px), 0);
+  }
+  to {
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(5deg) translate(calc(var(--tail-x) * -1px), 0);
+  }
+}
+
+/* 上から見たシュモク（top）は素直に左右へ曲げる。前は胴の後ろと逆に少しだけ（前は体ごと回すので rotate） */
+.top .front {
+  animation-name: bendFront;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at);
+}
+
+.top .rear {
+  animation-name: bendRear;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at);
+}
+
+.top .tail {
+  animation-name: bendTail;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at-tail);
+}
+
+@keyframes bendFront {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(2deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+  to {
+    transform: translate(calc(var(--mid-x) * 1px), calc(var(--joint-y) * 1px)) rotate(-2deg) translate(calc(var(--mid-x) * -1px), calc(var(--joint-y) * -1px));
+  }
+}
+
+@keyframes bendRear {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(-5deg) translate(calc(var(--mid-x) * -1px), 0);
+  }
+  to {
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(5deg) translate(calc(var(--mid-x) * -1px), 0);
+  }
+}
+
+@keyframes bendTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(-13deg) translate(calc(var(--tail-x) * -1px), 0);
+  }
+  to {
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(13deg) translate(calc(var(--tail-x) * -1px), 0);
+  }
+}
+
+/* シャチ（fluke）は哺乳類なので、尾びれを上下に振る */
+.fluke .rear {
+  animation-name: flukeRear;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at);
+}
+
+.fluke .tail {
+  animation-name: flukeTail;
+  animation-duration: var(--beat-half);
+  animation-delay: var(--beat-at-tail);
+}
+
+@keyframes flukeRear {
+  from {
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(-2.5deg) translate(calc(var(--mid-x) * -1px), 0);
+  }
+  to {
+    transform: translate(calc(var(--mid-x) * 1px), 0) skewY(2.5deg) translate(calc(var(--mid-x) * -1px), 0);
+  }
+}
+
+@keyframes flukeTail {
+  from {
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(-10deg) translate(calc(var(--tail-x) * -1px), 0);
+  }
+  to {
+    transform: translate(calc(var(--tail-x) * 1px), 0) skewY(10deg) translate(calc(var(--tail-x) * -1px), 0);
+  }
+}
+
+/*
+  セカンドインパクトのあとの赤い海には生き物がいない。
+  赤に切り替わると、サメもコバンザメもマリンスノーもゆっくり消え、青に戻すと戻ってくる。
+  （.swimmer の opacity は .rare のアニメーションが使うので、中の .fish で消す）
+*/
+.fish,
+.snow {
+  transition: opacity 2.4s ease;
+}
+
+:global([data-sea="red"]) .fish,
+:global([data-sea="red"]) .snow {
+  opacity: 0;
+}
+
+/* 小魚の群れ（School.tsx）。区画いっぱいに広げ、赤い海では消える */
+.school {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 2.4s ease;
+}
+
+:global([data-sea="red"]) .school {
+  opacity: 0;
 }
 
 .far .fish {
@@ -80,6 +258,46 @@
   }
 }
 
+/* まれに通るもの（.rare）: 周期の最初の4割で横切り、残りは画面の外で待つ。戻るときは消えてから戻る */
+@keyframes swimRare {
+  0% {
+    transform: translate(105vw, calc((0 * var(--wave) - 0.5 * var(--slope)) * 1vw)) rotate(calc(-1deg * (1.0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  5% {
+    transform: translate(calc(91.875vw - 0.125 * (var(--w) + 5vw)), calc((0.707 * var(--wave) - 0.375 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  10% {
+    transform: translate(calc(78.75vw - 0.25 * (var(--w) + 5vw)), calc((1.0 * var(--wave) - 0.25 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  15% {
+    transform: translate(calc(65.625vw - 0.375 * (var(--w) + 5vw)), calc((0.707 * var(--wave) - 0.125 * var(--slope)) * 1vw)) rotate(calc(-1deg * (-0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  20% {
+    transform: translate(calc(52.5vw - 0.5 * (var(--w) + 5vw)), calc((0 * var(--wave) + 0.0 * var(--slope)) * 1vw)) rotate(calc(-1deg * (-1.0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  25% {
+    transform: translate(calc(39.375vw - 0.625 * (var(--w) + 5vw)), calc((-0.707 * var(--wave) + 0.125 * var(--slope)) * 1vw)) rotate(calc(-1deg * (-0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  30% {
+    transform: translate(calc(26.25vw - 0.75 * (var(--w) + 5vw)), calc((-1.0 * var(--wave) + 0.25 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  35% {
+    transform: translate(calc(13.125vw - 0.875 * (var(--w) + 5vw)), calc((-0.707 * var(--wave) + 0.375 * var(--slope)) * 1vw)) rotate(calc(-1deg * (0.707 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  40% {
+    transform: translate(calc(-1 * var(--w) - 5vw), calc((0 * var(--wave) + 0.5 * var(--slope)) * 1vw)) rotate(calc(-1deg * (1.0 * var(--wave-tilt) + var(--slope-tilt))));
+  }
+  40.01% {
+    transform: translate(calc(-1 * var(--w) - 5vw), calc((0 * var(--wave) + 0.5 * var(--slope)) * 1vw)) rotate(calc(-1deg * (1.0 * var(--wave-tilt) + var(--slope-tilt))));
+    opacity: 0;
+  }
+  40.02%,
+  100% {
+    transform: translate(105vw, calc((0 * var(--wave) - 0.5 * var(--slope)) * 1vw)) rotate(calc(-1deg * (1.0 * var(--wave-tilt) + var(--slope-tilt))));
+    opacity: 0;
+  }
+}
+
 @keyframes bob {
   from {
     transform: scaleX(var(--flip)) translateY(-4%) rotate(-0.8deg);
@@ -102,13 +320,27 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  transition: opacity 1.6s ease;
+}
+
+/*
+  赤い海の空は夜なので、差しこむ光の筋は消す。
+  水の揺らめき（コースティクス）は残して、水中が単調にならないようにする。
+*/
+:global([data-sea="red"]) .sunlight {
+  opacity: 0.7;
 }
 
 .rays {
   position: absolute;
   inset: 0;
+  transition: opacity 1.6s ease;
   -webkit-mask-image: linear-gradient(#000, transparent 82%);
   mask-image: linear-gradient(#000, transparent 82%);
+}
+
+:global([data-sea="red"]) .rays {
+  opacity: 0;
 }
 
 .rays::before,
@@ -291,6 +523,19 @@
   .fish {
     animation: none;
     transform: scaleX(var(--flip));
+  }
+
+  .fish,
+  .snow,
+  .sunlight {
+    transition: none;
+  }
+
+  .front,
+  .rear,
+  .tail,
+  .squash {
+    animation: none;
   }
 
   .rays::before,
