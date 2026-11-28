@@ -197,24 +197,44 @@
 .snow::after {
   content: "";
   position: absolute;
-  inset: -360px 0 0;
+  inset: -720px 0 0;
   background-image:
-    radial-gradient(circle at 14% 22%, rgba(238, 248, 247, 0.55) 0 1px, transparent 1.8px),
-    radial-gradient(circle at 63% 9%, rgba(238, 248, 247, 0.4) 0 0.8px, transparent 1.6px),
-    radial-gradient(circle at 81% 57%, rgba(238, 248, 247, 0.5) 0 1.1px, transparent 2px),
-    radial-gradient(circle at 37% 71%, rgba(238, 248, 247, 0.35) 0 0.8px, transparent 1.6px),
-    radial-gradient(circle at 52% 41%, rgba(255, 230, 163, 0.55) 0 0.9px, transparent 2.2px);
-  background-size: 300px 360px;
-  animation: snowfall 70s linear infinite;
+    radial-gradient(circle at 45.4% 55.7%, rgba(238, 248, 247, 0.45) 0 1.2px, transparent 2.3px),
+    radial-gradient(circle at 58.4% 19.7%, rgba(238, 248, 247, 0.54) 0 1.0px, transparent 1.9px),
+    radial-gradient(circle at 11.0% 31.1%, rgba(238, 248, 247, 0.51) 0 0.7px, transparent 1.5px),
+    radial-gradient(circle at 6.0% 96.3%, rgba(238, 248, 247, 0.48) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 17.1% 3.4%, rgba(255, 230, 163, 0.36) 0 1.0px, transparent 1.9px),
+    radial-gradient(circle at 25.2% 4.9%, rgba(238, 248, 247, 0.55) 0 0.9px, transparent 1.9px),
+    radial-gradient(circle at 51.8% 63.5%, rgba(238, 248, 247, 0.44) 0 0.9px, transparent 1.9px),
+    radial-gradient(circle at 28.7% 97.8%, rgba(238, 248, 247, 0.51) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 32.3% 24.0%, rgba(255, 230, 163, 0.53) 0 0.8px, transparent 1.7px),
+    radial-gradient(circle at 40.4% 83.3%, rgba(238, 248, 247, 0.55) 0 0.9px, transparent 1.8px),
+    radial-gradient(circle at 2.1% 22.1%, rgba(238, 248, 247, 0.59) 0 1.2px, transparent 2.3px),
+    radial-gradient(circle at 40.2% 9.0%, rgba(238, 248, 247, 0.38) 0 1.0px, transparent 2.0px),
+    radial-gradient(circle at 10.4% 33.9%, rgba(238, 248, 247, 0.34) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 25.7% 11.7%, rgba(238, 248, 247, 0.35) 0 0.7px, transparent 1.5px),
+    radial-gradient(circle at 55.7% 45.0%, rgba(238, 248, 247, 0.34) 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 63.8% 13.2%, rgba(238, 248, 247, 0.38) 0 0.9px, transparent 1.8px);
+  background-size: 640px 720px;
+  animation: snowfall 90s linear infinite;
   will-change: transform;
 }
 
+/* 手前の粒は大きめで少しぼかし、タイルの大きさも変えて規則的に見えないようにする */
 .snow::after {
-  inset: -480px 0 0;
-  background-size: 420px 480px;
-  opacity: 0.6;
-  filter: blur(1.2px);
-  animation-duration: 48s;
+  inset: -1040px 0 0;
+  background-image:
+    radial-gradient(circle at 95.2% 79.1%, rgba(238, 248, 247, 0.36) 0 1.4px, transparent 2.9px),
+    radial-gradient(circle at 39.9% 84.0%, rgba(255, 230, 163, 0.60) 0 1.7px, transparent 3.4px),
+    radial-gradient(circle at 22.5% 26.8%, rgba(238, 248, 247, 0.39) 0 1.8px, transparent 3.6px),
+    radial-gradient(circle at 9.0% 10.7%, rgba(238, 248, 247, 0.48) 0 1.7px, transparent 3.3px),
+    radial-gradient(circle at 37.7% 45.5%, rgba(238, 248, 247, 0.47) 0 2.0px, transparent 3.9px),
+    radial-gradient(circle at 85.2% 19.6%, rgba(238, 248, 247, 0.55) 0 1.3px, transparent 2.6px),
+    radial-gradient(circle at 26.0% 20.2%, rgba(238, 248, 247, 0.36) 0 1.8px, transparent 3.6px);
+  background-size: 940px 1040px;
+  opacity: 0.7;
+  filter: blur(1.4px);
+  animation-duration: 64s;
   animation-name: snowfallNear;
 }
 
@@ -223,7 +243,7 @@
     transform: translateY(0);
   }
   to {
-    transform: translateY(360px);
+    transform: translateY(720px);
   }
 }
 
@@ -232,7 +252,7 @@
     transform: translateY(0);
   }
   to {
-    transform: translateY(480px);
+    transform: translateY(1040px);
   }
 }
 

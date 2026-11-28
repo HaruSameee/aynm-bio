@@ -11,7 +11,7 @@
   --nv-link: #8fd6e6;
   --nv-lantern: #ffe6a3;
   --nv-line: rgba(124, 202, 210, 0.3);
-  --nv-edge: rgba(124, 202, 210, 0.1);
+  --nv-edge: rgba(124, 202, 210, 0.045);
   --nv-edge-line: rgba(124, 202, 210, 0.18);
   --nv-window: rgba(6, 24, 46, 0.72);
   --nv-window-strong: rgba(5, 18, 36, 0.88);
@@ -75,7 +75,7 @@
 }
 
 .sunlit {
-  opacity: 0.6;
+  opacity: 0.42;
 }
 
 .stageContent {
