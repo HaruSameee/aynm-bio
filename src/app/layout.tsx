@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 
+import SiteAnalytics from "@/components/SiteAnalytics";
+
 export const metadata: Metadata = {
   title: "Aynm Bio",
   description: "Profile hosting service starter",
@@ -14,7 +16,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteAnalytics />
+      </body>
     </html>
   );
 }
