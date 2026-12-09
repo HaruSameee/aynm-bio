@@ -9,12 +9,12 @@ import { posts, series as seriesTable } from "@/db/schema";
 import {
   formatBlogDateTime,
   normalizeBlogSlug,
-  requireOwnerBlogUsername,
+  BLOG_PATH,
 } from "@/lib/blog";
 import { excerptOf, renderNovelPages } from "@/lib/novel";
 
 type PageProps = {
-  params: Promise<{ username: string; series: string; slug: string }>;
+  params: Promise<{ series: string; slug: string }>;
 };
 
 async function loadPost(series: string, slug: string) {
@@ -48,8 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function SeriesPostPage({ params }: PageProps) {
-  const { username, series, slug } = await params;
-  const ownerUsername = await requireOwnerBlogUsername(username);
+  const { series, slug } = await params;
   const now = new Date();
   const result = await loadPost(series, slug);
 
@@ -75,7 +74,7 @@ export default async function SeriesPostPage({ params }: PageProps) {
       : null;
   const episode = (item: { seriesOrder: number | null }, index: number) =>
     `第${item.seriesOrder ?? index + 1}話`;
-  const seriesHref = `/${ownerUsername}/blog/${result.series.slug}`;
+  const seriesHref = `${BLOG_PATH}/${result.series.slug}`;
   const choices = [
     nextPost
       ? {

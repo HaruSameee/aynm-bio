@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 // リポジトリに置いた Markdown の記事（よそのブログから移してきた記事など）。
-// DB の記事と同じく「単発の記事」として /[username]/blog/post/[slug] に出る。
+// DB の記事と同じく「単発の記事」として /hrsm/blog/post/[slug] に出る。
 
 const CONTENT_DIR = path.join(process.cwd(), "src", "content", "blog");
 

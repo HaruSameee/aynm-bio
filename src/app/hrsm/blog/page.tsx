@@ -5,21 +5,15 @@ import NovelArchive, { type ArchiveEntry } from "@/components/novel/NovelArchive
 import NovelStage from "@/components/novel/NovelStage";
 import { db } from "@/db";
 import { posts, series } from "@/db/schema";
-import { formatBlogDate, requireOwnerBlogUsername } from "@/lib/blog";
+import { BLOG_PATH, formatBlogDate } from "@/lib/blog";
 import { getPublishedStaticPosts } from "@/lib/static-posts";
-
-type PageProps = {
-  params: Promise<{ username: string }>;
-};
 
 export const metadata: Metadata = {
   title: "ブログ | 春鮫",
   description: "HRSM（はるさめ）のブログ。開発日誌と、ときどき単発の記事。",
 };
 
-export default async function BlogIndexPage({ params }: PageProps) {
-  const { username } = await params;
-  const ownerUsername = await requireOwnerBlogUsername(username);
+export default async function BlogIndexPage() {
   const now = new Date();
 
   const seriesRows = await db
@@ -69,7 +63,7 @@ export default async function BlogIndexPage({ params }: PageProps) {
   }
 
   const seriesEntries: ArchiveEntry[] = [...seriesMap.values()].map((item) => ({
-    href: `/${ownerUsername}/blog/${item.slug}`,
+    href: `${BLOG_PATH}/${item.slug}`,
     badge: `全${item.postSlugs.length}話`,
     title: item.title,
     description: item.description,
@@ -108,7 +102,7 @@ export default async function BlogIndexPage({ params }: PageProps) {
   );
 
   const standaloneEntries: ArchiveEntry[] = standalone.map((post) => ({
-    href: `/${ownerUsername}/blog/post/${post.slug}`,
+    href: `${BLOG_PATH}/post/${post.slug}`,
     badge: "短編",
     title: post.title,
     sub: formatBlogDate(post.publishedAt),
@@ -118,11 +112,7 @@ export default async function BlogIndexPage({ params }: PageProps) {
   return (
     <NovelStage>
       <NovelArchive
-        back={
-          ownerUsername === "hrsm"
-            ? { href: "/hrsm", label: "TITLE" }
-            : undefined
-        }
+        back={{ href: "/hrsm", label: "TITLE" }}
         heading="記録の閲覧"
         lead="開発の記録と、ときどき書いた単発の記事。"
         prompt="どれを閲覧しますか？"

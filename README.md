@@ -1,98 +1,57 @@
 # aynm-bio
 
-Discord ユーザー向けのプロフィールホスティングサービスです。  
-Discord ログイン後に `/dashboard` でプロフィールを編集し、`/[username]` で公開ページを配信します。
+aynm.dev のサイト本体です（Next.js 15 App Router / Vercel）。
+トップはハブで、HRSM（春鮫）の個人サイトと、Discord コミュニティ illusion の公式サイトへの入口を置いています。
 
-## 概要
+- illusion の公式サイトは別リポジトリ（HaruSameee/illusion-website）で、`ill.aynm.dev` で公開しています
+- 同じ Vercel プロジェクトに `aynm.dev` と `ayn.mom` がついています
 
-- Discord OAuth でログイン
-- ホワイトリスト方式でログイン可能ユーザーを制限
-- プロフィール本文を `rawHtml` / `rawCss` / `rawJs` として保存
-- ダッシュボードで Card / Live の 2 種類プレビューを確認
-- `username` ごとの公開ページを Route Handler で直接返却
+## ルート
+
+| パス | 中身 | DB |
+| --- | --- | --- |
+| `/` | ハブ（`/hrsm` と `ill.aynm.dev` への入口） | 使わない |
+| `/hrsm` | 個人サイト（海と鮫の1ページ構成） | 使わない |
+| `/hrsm/license` | 使っている素材のライセンス表記 | 使わない |
+| `/hrsm/blog` 以下 | ブログ（ノベルゲーム風のビューワー） | `posts` / `series` |
+| `/hrsmt` | 以前の試作ページ（どこからもリンクしていない） | 使わない |
+| `/login` | Discord ログイン | Auth.js |
+| `/dashboard` 以下 | プロフィール編集とブログの管理画面 | すべて |
+| `/[username]` | 身内向けプロフィールページ（下を参照） | `profiles` |
+| `/api/auth/[...nextauth]` | Auth.js ハンドラ | Auth.js |
+
+静的なルート（`/hrsm` など）は `/[username]` より先に一致します。
+
+### ブログ
+
+- 置き場所は `src/lib/blog.ts` の `BLOG_PATH`（`/hrsm/blog`）で固定しています
+- 記事は DB の `posts` / `series` と、`src/content/blog/*.md`（よそから移してきた記事）の2か所から読みます。同じスラッグなら DB が優先です
+- 書き込み（`src/app/actions/blog.ts`）は `src/lib/auth-guard.ts` の `OWNER_DISCORD_ID` の人だけができます
+
+### 身内向けプロフィール（旧機能）
+
+元々 aynm.dev は、身内が Discord ログインで自分の bio ページを作れるサービスでした。今はトップから外していますが、機能は残っています。
+
+- `ALLOWED_DISCORD_IDS` に入っている Discord ユーザーだけがログインでき、`/dashboard` でプロフィールを編集できます
+- `/[username]` は `profiles` の `rawHtml` / `rawCss` / `rawJs` をサニタイズせずにそのまま返します（`src/app/[username]/route.ts`）
+- 予約済みの名前は `src/lib/username.ts` にあります
+
+注意: 身内ページの JavaScript は aynm.dev と同じオリジンで動きます。持ち主がログインしたまま身内ページを開くと、そのページのスクリプトから管理画面の操作を呼べる可能性があります。扱いはまだ決めていません。
 
 ## 技術スタック
 
-- Next.js 15 App Router
-- TypeScript
-- Tailwind CSS
-- Auth.js v5
-- Drizzle ORM
-- postgres.js
-
-## 認証
-
-- Provider は Discord のみ
-- `ALLOWED_DISCORD_IDS` に含まれる Discord User ID のみサインイン可能
-- `/dashboard` 以下は middleware で保護
-- Auth.js は Drizzle Adapter を使って `users` / `accounts` / `sessions` / `verification_tokens` を利用
-
-## プロフィールデータ
-
-`profiles` テーブルには以下を保存します。
-
-- `userId`
-- `username`
-- `displayName`
-- `rawHtml`
-- `rawCss`
-- `rawJs`
-- `createdAt`
-- `updatedAt`
-
-`username` はサーバー側でバリデーションしています。
-
-- 3〜32 文字
-- 使用可能文字は小文字英数字、`-`、`_`
-- `api` / `dashboard` / `_next` などの予約パスは禁止
-- `.` を含む名前は禁止
-
-## ダッシュボード
-
-ダッシュボードは Discord 風の UI です。
-
-- 左側に編集フォーム
-- 右側にプレビュー
-- `Card` タブで Discord ライクなカード表示
-- `Live` タブで `iframe srcDoc` による実レンダリング確認
-
-Live プレビューは公開ルートと同じ構造の HTML を使います。
-
-```html
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${displayName}</title>
-  <style>${rawCss}</style>
-</head>
-<body>
-  ${rawHtml}
-  <script>${rawJs}<\/script>
-</body>
-</html>
-```
-
-## 公開ルート
-
-- `/` : トップページ
-- `/dashboard` : プロフィール編集画面
-- `/[username]` : 公開プロフィールページ
-- `/api/auth/[...nextauth]` : Auth.js ハンドラ
-
-`/[username]` は Route Handler で HTML 文字列を直接返します。  
-`rawHtml` / `rawCss` / `rawJs` はサニタイズせずそのまま埋め込みます。
+- Next.js 15 App Router / TypeScript / Tailwind CSS（管理画面だけ）
+- Auth.js v5（Discord）+ Drizzle Adapter
+- Drizzle ORM / postgres.js
+- Vercel Web Analytics（`/dashboard` と `/login` は数えない）
 
 ## セットアップ
-
-### 1. 依存関係をインストール
 
 ```bash
 npm install
 ```
 
-### 2. `.env.local` を作成
+`.env.local`:
 
 ```env
 AUTH_SECRET=
@@ -102,21 +61,8 @@ POSTGRES_URL=
 ALLOWED_DISCORD_IDS=
 ```
 
-### 3. マイグレーションを適用
-
 ```bash
 npm run db:migrate
-```
-
-必要に応じて先に migration SQL を生成する場合:
-
-```bash
-npm run db:generate
-```
-
-### 4. 開発サーバーを起動
-
-```bash
 npm run dev
 ```
 
@@ -131,36 +77,6 @@ npm run db:migrate
 npm run db:studio
 ```
 
-## ディレクトリ構成
+## デプロイ
 
-```text
-src/
-  app/
-    api/auth/[...nextauth]/route.ts
-    dashboard/page.tsx
-    [username]/route.ts
-    actions.ts
-    layout.tsx
-    page.tsx
-  components/
-    ProfileEditor.tsx
-  db/
-    index.ts
-    schema.ts
-  lib/
-    username.ts
-  auth.ts
-  types/next-auth.d.ts
-middleware.ts
-drizzle.config.ts
-```
-
-## DB 接続
-
-`src/db/index.ts` では `postgres.js` を使用しています。  
-サーバーレス環境向けに以下の設定を入れています。
-
-- `ssl: "require"`
-- `max: 1`
-- `idle_timeout: 20`
-- `connect_timeout: 10`
+`main` へのマージで Vercel が本番に出します。

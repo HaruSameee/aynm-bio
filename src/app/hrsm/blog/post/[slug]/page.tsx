@@ -9,13 +9,13 @@ import { posts } from "@/db/schema";
 import {
   formatBlogDateTime,
   normalizeBlogSlug,
-  requireOwnerBlogUsername,
+  BLOG_PATH,
 } from "@/lib/blog";
 import { excerptOf, renderNovelPages } from "@/lib/novel";
 import { getStaticPost } from "@/lib/static-posts";
 
 type PageProps = {
-  params: Promise<{ username: string; slug: string }>;
+  params: Promise<{ slug: string }>;
 };
 
 // DB の単発記事を先に探し、なければリポジトリの Markdown 記事を探す
@@ -70,15 +70,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function StandalonePostPage({ params }: PageProps) {
-  const { username, slug } = await params;
-  const ownerUsername = await requireOwnerBlogUsername(username);
+  const { slug } = await params;
   const post = await loadPost(slug);
 
   if (!post) {
     notFound();
   }
 
-  const blogHref = `/${ownerUsername}/blog`;
+  const blogHref = BLOG_PATH;
 
   return (
     <NovelStage>
