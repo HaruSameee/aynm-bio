@@ -8,7 +8,7 @@ import { posts, series } from "@/db/schema";
 import {
   assertValidBlogSlug,
   assertValidSeriesSlug,
-  getOwnerBlogUsername,
+  BLOG_PATH,
 } from "@/lib/blog";
 import { requireOwner } from "@/lib/auth-guard";
 
@@ -102,12 +102,7 @@ async function revalidateBlogPaths() {
   revalidatePath("/dashboard/blog");
   revalidatePath("/dashboard/blog/new");
   revalidatePath("/dashboard/series");
-
-  const username = await getOwnerBlogUsername();
-
-  if (username) {
-    revalidatePath(`/${username}/blog`, "layout");
-  }
+  revalidatePath(BLOG_PATH, "layout");
 }
 
 export async function createPost(data: CreatePostInput): Promise<{ id: string }> {

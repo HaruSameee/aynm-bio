@@ -5,8 +5,9 @@ import "./globals.css";
 import SiteAnalytics from "@/components/SiteAnalytics";
 
 export const metadata: Metadata = {
-  title: "Aynm Bio",
-  description: "Profile hosting service starter",
+  metadataBase: new URL("https://aynm.dev"),
+  title: "aynm.dev",
+  description: "HRSM（春鮫）の個人サイトと、Discord コミュニティ illusion の公式サイトへの入口。",
 };
 
 export default function RootLayout({

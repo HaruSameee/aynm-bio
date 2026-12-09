@@ -9,11 +9,11 @@ import { posts, series as seriesTable } from "@/db/schema";
 import {
   formatBlogDate,
   normalizeBlogSlug,
-  requireOwnerBlogUsername,
+  BLOG_PATH,
 } from "@/lib/blog";
 
 type PageProps = {
-  params: Promise<{ username: string; series: string }>;
+  params: Promise<{ series: string }>;
 };
 
 async function loadSeries(slug: string) {
@@ -37,8 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function SeriesPage({ params }: PageProps) {
-  const { username, series } = await params;
-  const ownerUsername = await requireOwnerBlogUsername(username);
+  const { series } = await params;
   const now = new Date();
   const seriesItem = await loadSeries(series);
 
@@ -60,7 +59,7 @@ export default async function SeriesPage({ params }: PageProps) {
   return (
     <NovelStage>
       <NovelArchive
-        back={{ href: `/${ownerUsername}/blog`, label: "ARCHIVE" }}
+        back={{ href: BLOG_PATH, label: "ARCHIVE" }}
         heading={seriesItem.title}
         lead={seriesItem.description}
         prompt="どの話を閲覧しますか？"
@@ -68,7 +67,7 @@ export default async function SeriesPage({ params }: PageProps) {
           {
             label: "エピソード",
             entries: seriesPosts.map((post, index) => ({
-              href: `/${ownerUsername}/blog/${seriesItem.slug}/${post.slug}`,
+              href: `${BLOG_PATH}/${seriesItem.slug}/${post.slug}`,
               badge: `第${post.seriesOrder ?? index + 1}話`,
               title: post.title,
               sub: formatBlogDate(post.publishedAt),

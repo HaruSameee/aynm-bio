@@ -1,9 +1,5 @@
-import { and, eq } from "drizzle-orm";
-import { notFound } from "next/navigation";
-
-import { db } from "@/db";
-import { accounts, profiles } from "@/db/schema";
-import { OWNER_DISCORD_ID } from "@/lib/auth-guard";
+/** ブログの置き場所。持ち主のプロフィールを DB から引かず、ここで固定する */
+export const BLOG_PATH = "/hrsm/blog";
 
 const BLOG_SLUG_REGEX = /^[a-z0-9_-]{3,32}$/;
 const RESERVED_SERIES_SLUGS = new Set(["post"]);
@@ -33,34 +29,6 @@ export function assertValidSeriesSlug(value: string) {
   }
 
   return normalized;
-}
-
-export async function getOwnerBlogUsername() {
-  const [ownerProfile] = await db
-    .select({
-      username: profiles.username,
-    })
-    .from(profiles)
-    .innerJoin(accounts, eq(accounts.userId, profiles.userId))
-    .where(
-      and(
-        eq(accounts.provider, "discord"),
-        eq(accounts.providerAccountId, OWNER_DISCORD_ID),
-      ),
-    )
-    .limit(1);
-
-  return ownerProfile?.username ?? null;
-}
-
-export async function requireOwnerBlogUsername(username: string) {
-  const ownerUsername = await getOwnerBlogUsername();
-
-  if (!ownerUsername || normalizeBlogSlug(username) !== ownerUsername) {
-    notFound();
-  }
-
-  return ownerUsername;
 }
 
 function getBlogDateTimeParts(value: Date) {
