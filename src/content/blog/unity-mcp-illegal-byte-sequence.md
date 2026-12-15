@@ -1,6 +1,6 @@
 ---
 title: 日本語のフォルダ名でMCP for Unityの型検索が全滅した——Assembly.GetName()が投げる例外
-publishedAt: 2026-12-15T12:00:00+09:00
+publishedAt: 2026-12-15T10:00:00+09:00
 speaker: 春鮫
 ---
 
